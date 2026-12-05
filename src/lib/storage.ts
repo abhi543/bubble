@@ -40,7 +40,9 @@ export interface SavedGameData {
   islandItems?: string[]
   zenUnlocked?: boolean
   totalStars: number
+  totalScore?: number
   endlessHighScore?: number
+  bestEndlessScore?: number
   endlessMaxWave?: number
 }
 
@@ -59,14 +61,28 @@ const SYMBOLS = [
   'CRYSTAL', 'HEART', 'CLOVER', 'SUN', 'SPARKLE', 'CROWN', 'SHELL', 'ROCKET',
 ]
 
+function secureRandomInt(max: number): number {
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const arr = new Uint32Array(1)
+    const limit = Math.floor(0x100000000 / max) * max
+    let val = 0
+    do {
+      crypto.getRandomValues(arr)
+      val = arr[0]
+    } while (val >= limit)
+    return val % max
+  }
+  return Math.floor(Math.random() * max)
+}
+
 /**
  * Generate a kid-friendly Animal Passcode (e.g. HAPPY-DOLPHIN-STAR-77)
  */
 export function generateAnimalCode(): string {
-  const adj = ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)]
-  const animal = CREATURES[Math.floor(Math.random() * CREATURES.length)]
-  const symbol = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]
-  const num = Math.floor(10 + Math.random() * 90)
+  const adj = ADJECTIVES[secureRandomInt(ADJECTIVES.length)]
+  const animal = CREATURES[secureRandomInt(CREATURES.length)]
+  const symbol = SYMBOLS[secureRandomInt(SYMBOLS.length)]
+  const num = 10 + secureRandomInt(90)
   return `${adj}-${animal}-${symbol}-${num}`
 }
 
@@ -80,8 +96,33 @@ export function generateChildPseudonym(): string {
 }
 
 const STORAGE_KEY = 'bubble_pop_save_v2'
+const WRITE_TOKEN_KEY = 'bubble_pop_write_token_v1'
 
 let cachedSave: SavedGameData | null = null
+
+function getOrCreateWriteToken(): string {
+  if (typeof window === 'undefined') return ''
+  try {
+    const existing = localStorage.getItem(WRITE_TOKEN_KEY)
+    if (existing && existing.length >= 16) return existing
+  } catch {}
+
+  let token = ''
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    token = crypto.randomUUID()
+  } else if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const bytes = new Uint8Array(16)
+    crypto.getRandomValues(bytes)
+    token = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+  } else {
+    token = `wt_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`
+  }
+
+  try {
+    localStorage.setItem(WRITE_TOKEN_KEY, token)
+  } catch {}
+  return token
+}
 
 /**
  * Get initial default save structure
@@ -121,6 +162,7 @@ export function createDefaultSave(): SavedGameData {
     islandItems: ['trampoline'],
     zenUnlocked: false,
     totalStars: 0,
+    totalScore: 0,
   }
 }
 
@@ -138,7 +180,10 @@ export function loadLocalSave(): SavedGameData {
       saveLocalProgress(fresh)
       return fresh
     }
-    const parsed = JSON.parse(raw) as any
+    const parsed = JSON.parse(raw) as Partial<SavedGameData> & {
+      profile?: Partial<PlayerProfile>
+      mode?: string
+    }
     if (!parsed || !parsed.profile || !parsed.profile.recoveryCode) {
       const fresh = createDefaultSave()
       cachedSave = fresh
@@ -157,7 +202,7 @@ export function loadLocalSave(): SavedGameData {
     }
     cachedSave = parsed as SavedGameData
     return cachedSave
-  } catch (err) {
+  } catch {
     const fallback = createDefaultSave()
     cachedSave = fallback
     return fallback
@@ -165,22 +210,48 @@ export function loadLocalSave(): SavedGameData {
 }
 
 /**
- * Synchronous write to local storage (sub-millisecond latency)
+ * Synchronous write to local storage (sub-millisecond latency) with unload flush
  */
 let persistTimer: ReturnType<typeof setTimeout> | null = null
+let pendingSave: SavedGameData | null = null
+let flushListenersRegistered = false
+
+export function flushPendingLocalSave(): void {
+  if (typeof window === 'undefined' || !pendingSave) return
+  if (persistTimer) {
+    clearTimeout(persistTimer)
+    persistTimer = null
+  }
+  const toFlush = pendingSave
+  pendingSave = null
+  try {
+    toFlush.profile.lastSyncAt = Date.now()
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(toFlush))
+    dispatchSilentCloudSync(toFlush)
+  } catch {}
+}
+
+function ensureFlushListeners(): void {
+  if (typeof window === 'undefined' || flushListenersRegistered) return
+  flushListenersRegistered = true
+  window.addEventListener('beforeunload', flushPendingLocalSave)
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        flushPendingLocalSave()
+      }
+    })
+  }
+}
 
 export function saveLocalProgress(data: SavedGameData): void {
   cachedSave = data
   if (typeof window === 'undefined') return
+  ensureFlushListeners()
+  pendingSave = data
   // Debounce writes to disk to prevent I/O blocking during high-action popping
   if (persistTimer) clearTimeout(persistTimer)
-  persistTimer = setTimeout(() => {
-    try {
-      data.profile.lastSyncAt = Date.now()
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
-      dispatchSilentCloudSync(data)
-    } catch {}
-  }, 120)
+  persistTimer = setTimeout(flushPendingLocalSave, 120)
 }
 
 /**
@@ -228,15 +299,17 @@ export function recordLevelCompletion(
     }
   }
 
-  // Recalculate stars total - ensure totalStars never decreases on refresh
+  // Recalculate mode level-star totals separately from spendable star currency & raw score
   let starsSum = 0
   for (const k in recordMap) {
     starsSum += recordMap[k].stars
   }
-  if (isKids) save.kidsStarsTotal = Math.max(save.kidsStarsTotal || 0, starsSum)
-  else save.adultsStarsTotal = Math.max(save.adultsStarsTotal || 0, starsSum)
-  // totalStars retains all earned score stars and level completions
-  save.totalStars = Math.max(save.totalStars || 0, score, save.kidsStarsTotal + save.adultsStarsTotal)
+  if (isKids) save.kidsStarsTotal = starsSum
+  else save.adultsStarsTotal = starsSum
+
+  const starsDelta = Math.max(0, stars - prevStars)
+  save.totalStars = (save.totalStars || 0) + starsDelta
+  save.totalScore = Math.max(save.totalScore || 0, score)
 
   // Automatic character unlocks based on star milestones
   if (save.totalStars >= 30 && !save.unlockedCharacters.includes('dolly')) {
@@ -258,11 +331,17 @@ export function recordLevelCompletion(
  */
 export function persistStars(currentScore: number): void {
   const save = loadLocalSave()
+  let changed = false
   if (currentScore > (save.totalStars || 0)) {
     save.totalStars = currentScore
-    if (save.mode === 'kids') save.kidsStarsTotal = Math.max(save.kidsStarsTotal || 0, currentScore);
-    else save.adultsStarsTotal = Math.max(save.adultsStarsTotal || 0, currentScore);
-    saveLocalProgress(save);
+    changed = true
+  }
+  if (currentScore > (save.totalScore || 0)) {
+    save.totalScore = currentScore
+    changed = true
+  }
+  if (changed) {
+    saveLocalProgress(save)
   }
 }
 
@@ -277,11 +356,17 @@ export function dispatchSilentCloudSync(data: SavedGameData): void {
 
   syncTimeout = setTimeout(() => {
     try {
+      const body = JSON.stringify(data)
+      const byteLength = typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(body).length : body.length
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+      const writeToken = getOrCreateWriteToken()
+      if (writeToken) headers['x-write-token'] = writeToken
+
       fetch('/api/sync', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-        keepalive: true,
+        headers,
+        body,
+        keepalive: byteLength <= 60 * 1024,
       }).catch(() => {
         // Silently swallowed - offline resiliency guarantees zero player popups
       })
@@ -292,13 +377,71 @@ export function dispatchSilentCloudSync(data: SavedGameData): void {
 }
 
 /**
+ * Recover cloud save progress by recoveryCode (e.g. HAPPY-DOLPHIN-STAR-77) or player ID
+ */
+export async function recoverCloudProgress(
+  codeOrId: string
+): Promise<{ ok: boolean; data?: SavedGameData; error?: string }> {
+  if (typeof window === 'undefined') {
+    return { ok: false, error: 'Recovery is only available in the browser' }
+  }
+  const trimmed = codeOrId.trim()
+  if (!trimmed) {
+    return { ok: false, error: 'Please enter a recovery code or player ID' }
+  }
+
+  const isAnimalCode = /^[A-Z]+-[A-Z]+-[A-Z]+-\d+$/i.test(trimmed)
+  const query = isAnimalCode
+    ? `code=${encodeURIComponent(trimmed.toUpperCase())}`
+    : `id=${encodeURIComponent(trimmed)}`
+
+  try {
+    const res = await fetch(`/api/sync?${query}`, { method: 'GET' })
+    const json = (await res.json().catch(() => null)) as {
+      success?: boolean
+      data?: Partial<SavedGameData> & { profile?: Partial<PlayerProfile> }
+      error?: string
+    } | null
+
+    if (!res.ok || !json?.success || !json.data?.profile?.recoveryCode || !json.data?.profile?.id) {
+      return { ok: false, error: json?.error || 'Save profile not found' }
+    }
+
+    const recovered = json.data as SavedGameData
+    if (recovered.mode !== 'kids' && recovered.mode !== 'adults' && recovered.mode !== 'endless') {
+      recovered.mode = 'kids'
+    }
+    if (!recovered.kidsLevelsRecord) {
+      recovered.kidsLevelsRecord = { 0: { status: 'unlocked', stars: 0, highScore: 0, bossDefeated: false, clearedAt: null } }
+    }
+    if (!recovered.adultsLevelsRecord) {
+      recovered.adultsLevelsRecord = { 0: { status: 'unlocked', stars: 0, highScore: 0, bossDefeated: false, clearedAt: null } }
+    }
+    if (!Array.isArray(recovered.unlockedCharacters) || recovered.unlockedCharacters.length === 0) {
+      recovered.unlockedCharacters = ['rocky']
+    }
+
+    cachedSave = recovered
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(recovered))
+    } catch {}
+
+    return { ok: true, data: recovered }
+  } catch {
+    return { ok: false, error: 'Unable to reach sync server' }
+  }
+}
+
+/**
  * Record an Endless Mode run performance
  */
 export function recordEndlessRun(score: number, wave: number): SavedGameData {
   const save = loadLocalSave()
   save.endlessHighScore = Math.max(save.endlessHighScore || 0, score)
+  save.bestEndlessScore = Math.max(save.bestEndlessScore || 0, score)
   save.endlessMaxWave = Math.max(save.endlessMaxWave || 0, wave)
-  save.totalStars = (save.totalStars || 0) + score
+  save.totalScore = Math.max(save.totalScore || 0, score)
+  save.totalStars = Math.max(save.totalStars || 0, score)
   saveLocalProgress(save)
   return save
 }
