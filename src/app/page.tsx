@@ -1,37 +1,37 @@
 'use client'
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   ðŸ«§  BUBBLE POP ADVENTURE â€” a happy, no-violence arcade game for kids 5â€“10
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/* ═══════════════════════════════════════════════════════════════════════
+   🫧  BUBBLE POP ADVENTURE — a happy, no-violence arcade game for kids 5–10
+   ═══════════════════════════════════════════════════════════════════════
 
-   âœ¨ WHAT'S INSIDE (everything lives in THIS ONE FILE!)
-      â€¢ A cute rocket you steer at the bottom of the screen
-      â€¢ 6 silly enemy friends & a big goofy BOSS at the end of every level!
-      â€¢ 6 gift power-ups float down: ðŸŒˆ rainbow shots Â· ðŸ«§ shield Â· ðŸŒ slow-mo
-        Â· ðŸ’— heart refill Â· â­ star magnet Â· ðŸ’¥ GIANT POP (SETUP 2â…š Â· POWER-UPS)
-      â€¢ Pop them with bubbles & stars â†’ confetti + sparkles + happy sounds!
-      â€¢ 5 hearts, 3 easy levels, reward screens, cheerful music, mute button
-      â€¢ Press START GAME â†’ pick Kids or Grown-Ups â†’ choose your pal â†’ pop!
-      â€¢ 4 cute pals: Rocky ðŸš€ Â· Dolly ðŸ¬ Â· Bunny ðŸ° Â· Zippy ðŸ¤– â€” each shoots
-        their own bubble & has their own pop sound (SETUP 2Â½ Â· CHARACTERS)
-      â€¢ QUIT GAME appears only after a game ends (out of hearts â€” or champion!)
+   ✨ WHAT'S INSIDE (everything lives in THIS ONE FILE!)
+      • A cute rocket you steer at the bottom of the screen
+      • 6 silly enemy friends & a big goofy BOSS at the end of every level!
+      • 6 gift power-ups float down: 🌈 rainbow shots · 🫧 shield · 🐌 slow-mo
+        · 💗 heart refill · ⭐ star magnet · 💥 GIANT POP (SETUP 2⅚ · POWER-UPS)
+      • Pop them with bubbles & stars → confetti + sparkles + happy sounds!
+      • 5 hearts, 3 easy levels, reward screens, cheerful music, mute button
+      • Press START GAME → pick Kids or Grown-Ups → choose your pal → pop!
+      • 4 cute pals: Rocky 🚀 · Dolly 🐬 · Bunny 🐰 · Zippy 🤖 — each shoots
+        their own bubble & has their own pop sound (SETUP 2½ · CHARACTERS)
+      • QUIT GAME appears only after a game ends (out of hearts — or champion!)
 
-   ðŸ•¹  CONTROLS
-      â€¢ Keyboard:  â† â†’  (or A / D) to move  â€¢  SPACE (hold it!) to shoot
-      â€¢ Touch/Mouse: drag your finger to move  â€¢  tap the screen to shoot
+   🕹  CONTROLS
+      • Keyboard:  ← →  (or A / D) to move  •  SPACE (hold it!) to shoot
+      • Touch/Mouse: drag your finger to move  •  tap the screen to shoot
 
-   ðŸ”§  EASY TWEAKING GUIDE FOR PARENTS & KIDS
-      1. CHANGE SPEEDS ....... look for "SETUP 3 Â· LEVELS" below
-      2. CHANGE COLORS ....... look for "SETUP 1 Â· COLORS" below
-      3. CHANGE CHARACTERS ... look for "SETUP 2Â½ Â· CHARACTERS" + "drawCharacter()"
+   🔧  EASY TWEAKING GUIDE FOR PARENTS & KIDS
+      1. CHANGE SPEEDS ....... look for "SETUP 3 · LEVELS" below
+      2. CHANGE COLORS ....... look for "SETUP 1 · COLORS" below
+      3. CHANGE CHARACTERS ... look for "SETUP 2½ · CHARACTERS" + "drawCharacter()"
       4. CHANGE SOUNDS ....... look for the "GameAudio" class
-      5. ADD NEW ENEMIES ..... look for "SETUP 2Â¾ Â· ENEMY FRIENDS" below
-      6. ADD POWER-UPS ...... look for "SETUP 2â…š Â· POWER-UPS" below
-      Every important number has a friendly comment next to it. Have fun! ðŸ’›
+      5. ADD NEW ENEMIES ..... look for "SETUP 2¾ · ENEMY FRIENDS" below
+      6. ADD POWER-UPS ...... look for "SETUP 2⅚ · POWER-UPS" below
+      Every important number has a friendly comment next to it. Have fun! 💛
 
-   ðŸ§ª TESTING CHEAT: add "?turbo" to the URL to make friends & bosses appear
+   🧪 TESTING CHEAT: add "?turbo" to the URL to make friends & bosses appear
       super fast (handy for grown-ups who want to check the reward screens).
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+   ═══════════════════════════════════════════════════════════════════════ */
 
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -116,7 +116,7 @@ function freshGame(): GameData {
       savedPal = s
     }
   } catch {
-    /* private browsing â€” no problem */
+    /* private browsing — no problem */
   }
   let initialMode: Mode = (save.mode === 'kids' || save.mode === 'adults' || save.mode === 'endless') ? save.mode : 'kids'
   try {
@@ -130,7 +130,7 @@ function freshGame(): GameData {
   const savedLevel = initialMode === 'kids' ? save.kidsHighestLevel : save.adultsHighestLevel
   const savedScore = save.totalStars || 0
 
-  // ðŸ‘» Check for 1-Click Challenge Links or Seed
+  // 👻 Check for 1-Click Challenge Links or Seed
   let initialRival: RivalGhost | undefined = undefined
   if (typeof window !== 'undefined') {
     try {
@@ -245,7 +245,7 @@ function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) 
   ctx.fill()
 }
 
-/* turn '#ff8fb1' into 'rgba(255,143,177,0.35)' â€” for soft glows! */
+/* turn '#ff8fb1' into 'rgba(255,143,177,0.35)' — for soft glows! */
 function withAlpha(hex: string, a: number) {
   const n = parseInt(hex.slice(1), 16)
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`
@@ -283,7 +283,7 @@ function starPath(
   ctx.closePath()
 }
 
-/* ðŸ¥° THE PAL'S FACE â€” three moods, used by all four characters:
+/* 🥰 THE PAL'S FACE — three moods, used by all four characters:
      smile     = happy default (with cute blinks)
      surprised = "uh-oh!" round eyes + little O mouth (after losing a heart)
      cheer     = squeezed-shut happy eyes + big open grin (level complete!)
@@ -305,12 +305,12 @@ function palFace(ctx: CanvasRenderingContext2D, r: number, expr: FaceExpr, blink
       ctx.stroke()
     }
   } else {
-    // big white eyes â€” extra wide when surprised!
+    // big white eyes — extra wide when surprised!
     const big = expr === 'surprised' ? 1.3 : 1
     ctx.fillStyle = '#ffffff'
     circle(ctx, -ex, ey, er * big)
     circle(ctx, ex, ey, er * big)
-    // pupils â€” tiny and high when surprised, low and calm when smiling
+    // pupils — tiny and high when surprised, low and calm when smiling
     ctx.fillStyle = COLORS.face
     const pr = expr === 'surprised' ? er * 0.3 : er * 0.45
     const py = expr === 'surprised' ? ey - er * 0.15 : ey + er * 0.25
@@ -319,18 +319,18 @@ function palFace(ctx: CanvasRenderingContext2D, r: number, expr: FaceExpr, blink
   }
   // the mouth
   if (expr === 'surprised') {
-    // ðŸ˜® a little round "O" mouth
+    // 😮 a little round "O" mouth
     ctx.fillStyle = COLORS.face
     circle(ctx, 0, r * 0.24, r * 0.16)
   } else if (expr === 'cheer') {
-    // ðŸ¥³ a big open grin
+    // 🥳 a big open grin
     ctx.fillStyle = COLORS.face
     ctx.beginPath()
     ctx.arc(0, r * 0.06, r * 0.3, Math.PI * 0.12, Math.PI * 0.88)
     ctx.closePath()
     ctx.fill()
   } else {
-    // ðŸ™‚ the classic smile
+    // 🙂 the classic smile
     ctx.strokeStyle = COLORS.face
     ctx.lineWidth = 2.5
     ctx.lineCap = 'round'
@@ -338,14 +338,14 @@ function palFace(ctx: CanvasRenderingContext2D, r: number, expr: FaceExpr, blink
     ctx.arc(0, r * 0.12, r * 0.3, Math.PI * 0.2, Math.PI * 0.8)
     ctx.stroke()
   }
-  // rosy cheeks â€” extra rosy when cheering!
+  // rosy cheeks — extra rosy when cheering!
   ctx.fillStyle = expr === 'cheer' ? 'rgba(255,110,150,0.5)' : 'rgba(255,110,150,0.35)'
   circle(ctx, -r * 0.6, r * 0.1, r * 0.14)
   circle(ctx, r * 0.6, r * 0.1, r * 0.14)
   ctx.restore()
 }
 
-/* â˜ï¸ one puffy cloud */
+/* ☁️ one puffy cloud */
 function drawCloud(ctx: CanvasRenderingContext2D, x: number, y: number, s: number) {
   ctx.save()
   ctx.translate(x, y)
@@ -357,9 +357,9 @@ function drawCloud(ctx: CanvasRenderingContext2D, x: number, y: number, s: numbe
   ctx.restore()
 }
 
-/* ðŸŒ„ the whole cheerful background: sky, smiling sun, clouds, hills, flowers */
+/* 🌄 the whole cheerful background: sky, smiling sun, clouds, hills, flowers */
 
-/* ðŸŒˆ LEVEL-BASED PALETTE & DYNAMIC SKY/BOSS VARIATIONS
+/* 🌈 LEVEL-BASED PALETTE & DYNAMIC SKY/BOSS VARIATIONS
    Ensures EVERY level (1 through 120) has a distinct background atmosphere
    and distinct boss color hue! */
 
@@ -416,7 +416,7 @@ function drawBackground(ctx: CanvasRenderingContext2D, g: GameData) {
   ctx.fillStyle = grad
   ctx.fillRect(0, 0, w, h)
 
-  // â˜€ï¸ smiling sun with slowly spinning rays (positioned clear of top HUD buttons)
+  // ☀️ smiling sun with slowly spinning rays (positioned clear of top HUD buttons)
   const sx = w * 0.22
   const sy = 80
   ctx.save()
@@ -445,7 +445,7 @@ function drawBackground(ctx: CanvasRenderingContext2D, g: GameData) {
   ctx.arc(sx, sy + 2, 10, Math.PI * 0.15, Math.PI * 0.85)
   ctx.stroke()
 
-  // â˜ï¸ drifting clouds
+  // ☁️ drifting clouds
   for (const c of g.clouds) drawCloud(ctx, c.x, c.y, c.s)
 
   // rolling hills / dynamic horizon
@@ -458,7 +458,7 @@ function drawBackground(ctx: CanvasRenderingContext2D, g: GameData) {
   ctx.ellipse(w * 0.82, h + 70, w * 0.55, 120, 0, 0, Math.PI * 2)
   ctx.fill()
 
-  // tiny flowers on the hills ðŸŒ¸
+  // tiny flowers on the hills 🌸
   for (let i = 0; i < 5; i++) {
     const fx = w * ((i + 0.5) / 5)
     const fy = h - 26 + (i % 2) * 7
@@ -472,7 +472,7 @@ function drawBackground(ctx: CanvasRenderingContext2D, g: GameData) {
   }
 }
 
-/* ðŸ’— a chunky rounded heart (for Bunny's bubbles & Zippy's tummy panel) */
+/* 💗 a chunky rounded heart (for Bunny's bubbles & Zippy's tummy panel) */
 function heartPath(ctx: CanvasRenderingContext2D, x: number, y: number, s: number) {
   ctx.beginPath()
   ctx.moveTo(x, y + s * 0.9)
@@ -481,13 +481,13 @@ function heartPath(ctx: CanvasRenderingContext2D, x: number, y: number, s: numbe
   ctx.closePath()
 }
 
-/* ðŸš€ðŸ¬ðŸ°ðŸ¤– THE PLAYER â€” whichever pal you picked on the selection screen!
+/* 🚀🐬🐰🤖 THE PLAYER — whichever pal you picked on the selection screen!
    Each friend bobs at their own speed (CHARACTERS.bobAmp/bobSpeed) and
-   shows a different face: smile Â· surprised (lost a heart) Â· cheer (level done). */
+   shows a different face: smile · surprised (lost a heart) · cheer (level done). */
 function drawPlayer(ctx: CanvasRenderingContext2D, g: GameData) {
   const p = g.player
   const c = CHARACTERS[g.character]
-  // gentle hover bob â€” cheering pals bounce extra high!
+  // gentle hover bob — cheering pals bounce extra high!
   const bob = Math.sin(g.time * c.bobSpeed) * c.bobAmp * (p.cheer > 0 ? 1.9 : 1)
   const py = g.h - 96 + bob
   ctx.save()
@@ -498,7 +498,7 @@ function drawPlayer(ctx: CanvasRenderingContext2D, g: GameData) {
   drawCharacter(ctx, g.character, expr, g.time, blink)
   drawPalHat(ctx, g.cosmetic || "none", g.character)
   ctx.restore()
-  // ðŸ«§ the Bubble Shield â€” a soft shiny bubble that blocks one hit!
+  // 🫧 the Bubble Shield — a soft shiny bubble that blocks one hit!
   if (g.shield) {
     const pr = 50 + Math.sin(g.time * 3) * 3 // gently breathing
     ctx.save()
@@ -519,7 +519,7 @@ function drawPlayer(ctx: CanvasRenderingContext2D, g: GameData) {
     ctx.stroke()
     ctx.restore()
   }
-  // âš¡ Phase Dash Invulnerability Aura
+  // ⚡ Phase Dash Invulnerability Aura
   if (g.dashInvuln > 0) {
     const pulse = Math.sin(g.time * 28) * 0.5 + 0.5
     ctx.save()
@@ -536,7 +536,7 @@ function drawPlayer(ctx: CanvasRenderingContext2D, g: GameData) {
   }
 }
 
-/* ðŸŽ¨ THE FOUR PALS â€” every friend is drawn centered at (0,0), about 85px tall.
+/* 🎨 THE FOUR PALS — every friend is drawn centered at (0,0), about 85px tall.
    Want to change a character? Tweak the shapes & colors right here!
    (The names & colors themselves live in CHARACTERS at the top.) */
 
@@ -624,8 +624,8 @@ function drawCharacter(ctx: CanvasRenderingContext2D, id: CharacterId, expr: Fac
   ctx.lineJoin = 'round'
 
   if (id === 'rocky') {
-    /* ðŸš€ ROCKY THE ROCKET â€” red & white with a smiley round window */
-    // ðŸ”¥ flame (behind everything) â€” flickers happily
+    /* 🚀 ROCKY THE ROCKET — red & white with a smiley round window */
+    // 🔥 flame (behind everything) — flickers happily
     const fl = 1 + Math.sin(t * 24) * 0.18
     ctx.fillStyle = COLORS.flame
     ctx.beginPath()
@@ -676,8 +676,8 @@ function drawCharacter(ctx: CanvasRenderingContext2D, id: CharacterId, expr: Fac
     ctx.fillStyle = 'rgba(255,255,255,0.8)'
     circle(ctx, -1.5, -48.5, 1.4)
   } else if (id === 'dolly') {
-    /* ðŸ¬ DOLLY THE DOLPHIN â€” a happy dolphin jumping upward */
-    // ðŸ’¦ little splash droplets under the tail
+    /* 🐬 DOLLY THE DOLPHIN — a happy dolphin jumping upward */
+    // 💦 little splash droplets under the tail
     ctx.fillStyle = 'rgba(150,215,250,0.85)'
     for (let i = 0; i < 3; i++) {
       circle(ctx, (i - 1) * 8, 34 + Math.sin(t * 5 + i * 2) * 3, 3 - i * 0.5)
@@ -723,15 +723,15 @@ function drawCharacter(ctx: CanvasRenderingContext2D, id: CharacterId, expr: Fac
       ctx.fill()
       ctx.restore()
     }
-    // ðŸ’¦ tiny spray dancing above the blowhole
+    // 💦 tiny spray dancing above the blowhole
     ctx.fillStyle = 'rgba(190,235,255,0.9)'
     circle(ctx, -4, -33 + Math.sin(t * 4) * 2, 2)
     circle(ctx, 3, -36 + Math.sin(t * 4 + 1) * 2, 1.6)
     // the face (up on the head)
     palFace(ctx, 14, expr, blink, 0, -12)
   } else if (id === 'bunny') {
-    /* ðŸ° BUNNY BUBBLES â€” a fluffy pink bunny inside a bubble helmet */
-    // ðŸ«§ tiny bubbles floating below
+    /* 🐰 BUNNY BUBBLES — a fluffy pink bunny inside a bubble helmet */
+    // 🫧 tiny bubbles floating below
     ctx.fillStyle = 'rgba(150,215,245,0.8)'
     circle(ctx, -8, 30 + Math.sin(t * 3) * 2, 3)
     circle(ctx, 7, 34 + Math.sin(t * 3 + 1.5) * 2, 2.4)
@@ -770,7 +770,7 @@ function drawCharacter(ctx: CanvasRenderingContext2D, id: CharacterId, expr: Fac
     ctx.stroke()
     // the face
     palFace(ctx, 15, expr, blink, 0, -2)
-    // ðŸ«§ clear bubble helmet around it all
+    // 🫧 clear bubble helmet around it all
     ctx.beginPath()
     ctx.arc(0, -6, 27, 0, Math.PI * 2)
     ctx.fillStyle = 'rgba(215,242,255,0.18)'
@@ -786,7 +786,7 @@ function drawCharacter(ctx: CanvasRenderingContext2D, id: CharacterId, expr: Fac
     ctx.arc(0, -6, 22, -2.3, -1.5)
     ctx.stroke()
   } else if (id === 'panda') {
-    /* ðŸ¼ PANDA BAMBOO */
+    /* 🐼 PANDA BAMBOO */
     // round ears
     ctx.fillStyle = c.trim
     circle(ctx, -16, -26, 7.5)
@@ -817,7 +817,7 @@ function drawCharacter(ctx: CanvasRenderingContext2D, id: CharacterId, expr: Fac
     ctx.fill()
     palFace(ctx, 14, expr, blink, 0, -8)
   } else if (id === 'kitty') {
-    /* ðŸ± KITTY SPARKLE */
+    /* 🐱 KITTY SPARKLE */
     // pointy cat ears
     ctx.fillStyle = c.trim
     ctx.beginPath()
@@ -866,8 +866,8 @@ function drawCharacter(ctx: CanvasRenderingContext2D, id: CharacterId, expr: Fac
     ctx.stroke()
     palFace(ctx, 15, expr, blink, 0, -6)
   } else {
-    /* ðŸ¤– ZIPPY THE ROBOT â€” a small, round, friendly yellow robot */
-    // ðŸ’¨ little jet puffs below
+    /* 🤖 ZIPPY THE ROBOT — a small, round, friendly yellow robot */
+    // 💨 little jet puffs below
     ctx.fillStyle = 'rgba(255,255,255,0.8)'
     circle(ctx, -6, 31 + Math.sin(t * 10) * 2, 3.5)
     circle(ctx, 6, 34 + Math.sin(t * 10 + 2) * 2, 3)
@@ -907,7 +907,7 @@ function drawCharacter(ctx: CanvasRenderingContext2D, id: CharacterId, expr: Fac
   }
 }
 
-/* ðŸ‘‘ a golden paper crown (for the boss of level 3!) */
+/* 👑 a golden paper crown (for the boss of level 3!) */
 function crownPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
   const x2 = x + w
   ctx.beginPath()
@@ -921,16 +921,16 @@ function crownPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath()
 }
 
-/* ðŸ‘¾ DRAW THE ENEMIES â€” one silly smiling friend per type!
+/* 👾 DRAW THE ENEMIES — one silly smiling friend per type!
    (Their names, colors, sizes & movement all live in ENEMIES at the top.)
    Every friend has big round eyes, a goofy smile & bright cartoon colors. */
 function drawEnemy(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
-  /* ðŸ‘‘ bosses have their own special big drawings */
+  /* 👑 bosses have their own special big drawings */
   if (m.boss >= 0) {
     ctx.save()
     ctx.translate(m.x, m.y)
 
-    // ðŸŽ¬ Cinematic K.O. expansion & radiant rainbow light rays
+    // 🎬 Cinematic K.O. expansion & radiant rainbow light rays
     if (m.koTimer !== undefined && m.koTimer > 0) {
       const koProgress = 1 - (m.koTimer / 1.6) // 0 to 1
       const pulseScale = 1 + koProgress * 0.45 + Math.sin(time * 35) * 0.08
@@ -1008,7 +1008,7 @@ function drawEnemy(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
 
   switch (m.type) {
     case 'blobby': {
-      /* ðŸŸ¢ BLOBBY â€” a happy round blob with golden antennae */
+      /* 🟢 BLOBBY — a happy round blob with golden antennae */
       ctx.strokeStyle = outline
       ctx.lineWidth = 3
       ctx.lineCap = 'round'
@@ -1033,7 +1033,7 @@ function drawEnemy(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
       break
     }
     case 'zoe': {
-      /* ðŸŸ  ZIGZAG ZOE â€” an orange squiggle critter wiggling head-first down */
+      /* 🟠 ZIGZAG ZOE — an orange squiggle critter wiggling head-first down */
       // wiggly tail: three puffs trailing above, swinging like a ribbon
       for (let i = 3; i >= 1; i--) {
         ctx.fillStyle = i % 2 === 0 ? 'rgba(255,159,67,0.55)' : m.color
@@ -1053,7 +1053,7 @@ function drawEnemy(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
       break
     }
     case 'bob': {
-      /* ðŸŸ£ BOUNCY BOB â€” a shiny purple ball, always ready to bounce */
+      /* 🟣 BOUNCY BOB — a shiny purple ball, always ready to bounce */
       ctx.beginPath()
       ctx.arc(0, 0, r, 0, Math.PI * 2)
       ctx.fillStyle = m.color
@@ -1072,7 +1072,7 @@ function drawEnemy(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
       break
     }
     case 'spinny': {
-      /* â­ SPINNY SPIKE â€” a yellow star critter twirling like a top */
+      /* ⭐ SPINNY SPIKE — a yellow star critter twirling like a top */
       starPath(ctx, 0, 0, r * 1.3, r * 0.62, 5, m.spin)
       ctx.fillStyle = m.color
       ctx.fill()
@@ -1080,11 +1080,11 @@ function drawEnemy(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
       ctx.lineWidth = 3
       ctx.lineJoin = 'round'
       ctx.stroke()
-      palFace(ctx, r * 0.75, 'smile', blinking) // the face stays upright â€” silly!
+      palFace(ctx, r * 0.75, 'smile', blinking) // the face stays upright — silly!
       break
     }
     case 'cloud': {
-      /* â˜ï¸ SLEEPY CLOUD â€” fluffy & blue-gray... until you boop it awake! */
+      /* ☁️ SLEEPY CLOUD — fluffy & blue-gray... until you boop it awake! */
       ctx.fillStyle = giggling ? '#d3e0ec' : m.color // lighter after boop one
       circle(ctx, -r * 0.55, r * 0.1, r * 0.55)
       circle(ctx, r * 0.55, r * 0.12, r * 0.5)
@@ -1102,7 +1102,7 @@ function drawEnemy(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
       break
     }
     case 'ghosty': {
-      /* ðŸ‘» SNEAKY GHOSTY â€” a friendly ghost playing peek-a-boo */
+      /* 👻 SNEAKY GHOSTY — a friendly ghost playing peek-a-boo */
       ctx.beginPath()
       ctx.arc(0, -r * 0.15, r * 0.85, Math.PI, 0)
       const w = r * 0.85
@@ -1121,7 +1121,7 @@ function drawEnemy(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
       break
     }
     case 'puffer': {
-      /* ðŸ¡ PRICKLY PUFFER â€” swells up with round spines when close to player */
+      /* 🐡 PRICKLY PUFFER — swells up with round spines when close to player */
       const distToPlayer = Math.abs(m.baseX - m.x)
       const swell = clamp(1 + (1 - Math.min(1, distToPlayer / 200)) * 0.35, 1, 1.4)
       ctx.save()
@@ -1143,7 +1143,7 @@ function drawEnemy(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
       break
     }
     case 'gummy': {
-      /* ðŸ¯ GUMMY GLIDER â€” sweet dripping honey jelly with wings */
+      /* 🍯 GUMMY GLIDER — sweet dripping honey jelly with wings */
       ctx.beginPath()
       ctx.ellipse(0, 0, r, r * 0.85, 0, 0, Math.PI * 2)
       ctx.fillStyle = m.color
@@ -1157,7 +1157,7 @@ function drawEnemy(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
       break
     }
     case 'dragonfly': {
-      /* ðŸ›¸ DARTING DRAGONFLY â€” cute flutter wings with hover goggles */
+      /* 🛸 DARTING DRAGONFLY — cute flutter wings with hover goggles */
       for (const side of [-1, 1]) {
         ctx.save()
         ctx.translate(side * r * 0.6, -r * 0.3)
@@ -1179,7 +1179,7 @@ function drawEnemy(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
       break
     }
     case 'armadillo': {
-      /* ðŸ›¡ï¸ ARMORED ARMADILLO â€” crystal carapace protects top, soft smile below */
+      /* 🛡️ ARMORED ARMADILLO — crystal carapace protects top, soft smile below */
       ctx.beginPath()
       ctx.arc(0, 0, r, Math.PI, 0)
       ctx.fillStyle = '#495057'
@@ -1198,7 +1198,7 @@ function drawEnemy(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
       break
     }
     case 'mitosis': {
-      /* ðŸ¦  MITOSIS MITE â€” twin bubbly nuclei wiggling inside */
+      /* 🦠 MITOSIS MITE — twin bubbly nuclei wiggling inside */
       ctx.beginPath()
       ctx.arc(0, 0, r, 0, Math.PI * 2)
       ctx.fillStyle = m.color
@@ -1212,7 +1212,7 @@ function drawEnemy(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
       break
     }
     case 'cosmo': {
-      /* ðŸŒŒ CHRONO COSMO â€” swirling deep galaxy sphere with planetary ring */
+      /* 🌌 CHRONO COSMO — swirling deep galaxy sphere with planetary ring */
       ctx.save()
       ctx.rotate(time * 0.8)
       ctx.beginPath()
@@ -1235,19 +1235,19 @@ function drawEnemy(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
   ctx.restore()
 }
 
-/* ðŸ‘‘ THE THREE BOSSES â€” one big friendly pal guards the end of every level!
-   Level 1 = Giant Jelly ðŸ® Â· Level 2 = Big Bouncy Bunny ðŸ° Â· Level 3 = King Blobby ðŸ‘‘
-   They glide side to side & can NEVER reach the ground â€” boop till they pop! */
+/* 👑 THE THREE BOSSES — one big friendly pal guards the end of every level!
+   Level 1 = Giant Jelly 🍮 · Level 2 = Big Bouncy Bunny 🐰 · Level 3 = King Blobby 👑
+   They glide side to side & can NEVER reach the ground — boop till they pop! */
 function drawBoss(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
   const r = m.r
   const b = BOSSES[Math.min(BOSSES.length - 1, m.boss)]
   const outline = 'rgba(0,0,0,0.13)'
   const blinking = m.blink < 0 && m.blink > -0.15
-  const expr: FaceExpr = m.hitFlash > 0 ? 'surprised' : 'smile' // ðŸ˜® when booped!
+  const expr: FaceExpr = m.hitFlash > 0 ? 'surprised' : 'smile' // 😮 when booped!
   ctx.lineJoin = 'round'
 
   if (b.key === 'jelly') {
-    /* ðŸ® GIANT JELLY â€” a big wobbly pink jelly with a goofy grin */
+    /* 🍮 GIANT JELLY — a big wobbly pink jelly with a goofy grin */
     const wob = 1 + Math.sin(time * 3.2) * 0.04
     ctx.save()
     ctx.scale(wob, 2 - wob) // jiggly!
@@ -1272,7 +1272,7 @@ function drawBoss(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
     ctx.restore()
     palFace(ctx, r * 0.6, expr, blinking, 0, r * 0.08)
   } else if (b.key === 'bunny') {
-    /* ðŸ° BIG BOUNCY BUNNY â€” a huge lavender puffball with floppy ears */
+    /* 🐰 BIG BOUNCY BUNNY — a huge lavender puffball with floppy ears */
     for (const side of [-1, 1]) {
       ctx.save()
       ctx.translate(side * r * 0.42, -r * 0.78)
@@ -1312,7 +1312,7 @@ function drawBoss(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
     roundRectPath(ctx, -r * 0.11, r * 0.32, r * 0.22, r * 0.16, 2)
     ctx.stroke()
   } else if (b.key === 'blobby') {
-    /* ðŸ‘‘ KING BLOBBY â€” the biggest green blob of all, wearing a paper crown */
+    /* 👑 KING BLOBBY — the biggest green blob of all, wearing a paper crown */
     ctx.beginPath()
     ctx.ellipse(0, 0, r, r * 0.95, 0, 0, Math.PI * 2)
     ctx.fillStyle = m.color
@@ -1340,7 +1340,7 @@ function drawBoss(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
     circle(ctx, 0, -r * 1.08 + r * 0.24, r * 0.07)
     palFace(ctx, r * 0.6, expr, blinking, 0, r * 0.05)
   } else if (b.key === 'barnaby') {
-    /* ðŸš BARNABY BARNACLE â€” pearlescent spiral seashell */
+    /* 🐚 BARNABY BARNACLE — pearlescent spiral seashell */
     ctx.beginPath()
     ctx.arc(0, 0, r, 0, Math.PI * 2)
     ctx.fillStyle = m.color
@@ -1355,7 +1355,7 @@ function drawBoss(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
     ctx.stroke()
     palFace(ctx, r * 0.65, expr, blinking)
   } else if (b.key === 'owl') {
-    /* ðŸ¦‰ FROSTY SNOW-OWL â€” round owl face with knitted scarf */
+    /* 🦉 FROSTY SNOW-OWL — round owl face with knitted scarf */
     ctx.beginPath()
     ctx.arc(0, 0, r, 0, Math.PI * 2)
     ctx.fillStyle = m.color
@@ -1367,7 +1367,7 @@ function drawBoss(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
     circle(ctx, r * 0.6, -r * 0.7, r * 0.25)
     palFace(ctx, r * 0.65, expr, blinking)
   } else if (b.key === 'luna') {
-    /* ðŸŒŸ LUNA STAR-WEAVER â€” crescent moon sprite with golden halo */
+    /* 🌟 LUNA STAR-WEAVER — crescent moon sprite with golden halo */
     starPath(ctx, 0, 0, r * 1.4, r * 0.75, 8, time)
     ctx.fillStyle = 'rgba(254, 228, 64, 0.45)'
     ctx.fill()
@@ -1380,7 +1380,7 @@ function drawBoss(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
     ctx.stroke()
     palFace(ctx, r * 0.65, expr, blinking)
   } else if (b.key === 'seals') {
-    /* ðŸ¦­ PIP & POP CIRCUS SEALS â€” performing circus barrel seal */
+    /* 🦭 PIP & POP CIRCUS SEALS — performing circus barrel seal */
     ctx.beginPath()
     ctx.ellipse(0, 0, r * 1.1, r * 0.9, 0, 0, Math.PI * 2)
     ctx.fillStyle = m.color
@@ -1391,7 +1391,7 @@ function drawBoss(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
     circle(ctx, 0, -r * 1.1, r * 0.3)
     palFace(ctx, r * 0.65, expr, blinking)
   } else if (b.key === 'octo') {
-    /* ðŸ™ OCTO-CLAUS SQUID â€” big smiling octopus with waving tentacles */
+    /* 🐙 OCTO-CLAUS SQUID — big smiling octopus with waving tentacles */
     ctx.beginPath()
     ctx.arc(0, -r * 0.1, r * 0.9, 0, Math.PI * 2)
     ctx.fillStyle = m.color
@@ -1405,7 +1405,7 @@ function drawBoss(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
     }
     palFace(ctx, r * 0.65, expr, blinking, 0, -r * 0.1)
   } else if (b.key === 'bonbon') {
-    /* ðŸ¬ BARON VON BONBON â€” striped peppermint candy nobleman */
+    /* 🍬 BARON VON BONBON — striped peppermint candy nobleman */
     ctx.beginPath()
     ctx.arc(0, 0, r, 0, Math.PI * 2)
     ctx.fillStyle = m.color
@@ -1419,7 +1419,7 @@ function drawBoss(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
     }
     palFace(ctx, r * 0.65, expr, blinking)
   } else if (b.key === 'drake') {
-    /* ðŸ² BRAMBLE FOREST-DRAKE â€” gentle emerald woodland dragon */
+    /* 🐲 BRAMBLE FOREST-DRAKE — gentle emerald woodland dragon */
     ctx.beginPath()
     ctx.arc(0, 0, r, 0, Math.PI * 2)
     ctx.fillStyle = m.color
@@ -1431,7 +1431,7 @@ function drawBoss(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
     circle(ctx, r * 0.5, -r * 0.8, r * 0.2)
     palFace(ctx, r * 0.65, expr, blinking)
   } else if (b.key === 'golem') {
-    /* ðŸ’Ž KING CAELUM GEODE â€” floating geometric quartz golem */
+    /* 💎 KING CAELUM GEODE — floating geometric quartz golem */
     for (let i = 0; i < 4; i++) {
       const a = time * 2 + (i * Math.PI) / 2
       ctx.fillStyle = '#9d4edd'
@@ -1446,7 +1446,7 @@ function drawBoss(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
     ctx.stroke()
     palFace(ctx, r * 0.65, expr, blinking)
   } else if (b.key === 'cogswell') {
-    /* âš™ï¸ PROF COGSWELL TANK â€” clockwork steampunk brass orb */
+    /* ⚙️ PROF COGSWELL TANK — clockwork steampunk brass orb */
     ctx.beginPath()
     ctx.arc(0, 0, r, 0, Math.PI * 2)
     ctx.fillStyle = m.color
@@ -1460,7 +1460,7 @@ function drawBoss(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
     }
     palFace(ctx, r * 0.65, expr, blinking)
   } else if (b.key === 'stella') {
-    /* ðŸ‘‘ SUPERNOVA STELLA â€” grand rainbow celestial empress */
+    /* 👑 SUPERNOVA STELLA — grand rainbow celestial empress */
     starPath(ctx, 0, 0, r * 1.6, r * 0.8, 12, time * 0.5)
     ctx.fillStyle = 'rgba(255,255,255,0.45)'
     ctx.fill()
@@ -1480,7 +1480,7 @@ function drawBoss(ctx: CanvasRenderingContext2D, m: Monster, time: number) {
   }
 }
 
-/* the boss's name tag + a row of little stars = its health bar! â­ */
+/* the boss's name tag + a row of little stars = its health bar! ⭐ */
 function drawBossBadge(ctx: CanvasRenderingContext2D, m: Monster) {
   const b = BOSSES[Math.min(BOSSES.length - 1, m.boss)]
   const phase = m.bossPhase ?? 1
@@ -1495,18 +1495,18 @@ function drawBossBadge(ctx: CanvasRenderingContext2D, m: Monster) {
     ctx.textBaseline = 'middle'
     ctx.lineWidth = 3
     ctx.strokeStyle = 'rgba(255,255,255,0.92)'
-    ctx.strokeText('âš¡ PHASE 2: FURY âš¡', m.x, m.y + m.r + 5)
+    ctx.strokeText('⚡ PHASE 2: FURY ⚡', m.x, m.y + m.r + 5)
     ctx.fillStyle = '#f97316'
-    ctx.fillText('âš¡ PHASE 2: FURY âš¡', m.x, m.y + m.r + 5)
+    ctx.fillText('⚡ PHASE 2: FURY ⚡', m.x, m.y + m.r + 5)
   } else if (phase === 3) {
     ctx.font = `900 11px ${FONT}`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.lineWidth = 3
     ctx.strokeStyle = 'rgba(255,255,255,0.92)'
-    ctx.strokeText('ðŸ”¥ FINAL PHASE: OVERDRIVE ðŸ”¥', m.x, m.y + m.r + 5)
+    ctx.strokeText('🔥 FINAL PHASE: OVERDRIVE 🔥', m.x, m.y + m.r + 5)
     ctx.fillStyle = '#ff0055'
-    ctx.fillText('ðŸ”¥ FINAL PHASE: OVERDRIVE ðŸ”¥', m.x, m.y + m.r + 5)
+    ctx.fillText('🔥 FINAL PHASE: OVERDRIVE 🔥', m.x, m.y + m.r + 5)
   }
 
   ctx.font = `bold 15px ${FONT}`
@@ -1533,10 +1533,10 @@ function drawBossBadge(ctx: CanvasRenderingContext2D, m: Monster) {
   ctx.restore()
 }
 
-/* ðŸ«§ THE FOUR BUBBLES â€” each pal fires their own!
-   star â­ (Rocky) Â· water ðŸ’§ (Dolly) Â· heart ðŸ’— (Bunny) Â· rainbow ðŸŒˆ (Zippy) */
+/* 🫧 THE FOUR BUBBLES — each pal fires their own!
+   star ⭐ (Rocky) · water 💧 (Dolly) · heart 💗 (Bunny) · rainbow 🌈 (Zippy) */
 function drawShot(ctx: CanvasRenderingContext2D, s: Shot, time: number, vfx = 'classic') {
-  // ðŸŒŸ Render luminous shot trail
+  // 🌟 Render luminous shot trail
   if (s.trail && s.trail.length > 1) {
     ctx.save()
     for (let tIdx = 0; tIdx < s.trail.length - 1; tIdx++) {
@@ -1564,7 +1564,7 @@ function drawShot(ctx: CanvasRenderingContext2D, s: Shot, time: number, vfx = 'c
     ctx.restore()
   }
 
-  /* ðŸ’¥ the GIANT POP â€” a huge sparkly bubble with stars spinning around it! */
+  /* 💥 the GIANT POP — a huge sparkly bubble with stars spinning around it! */
   if (s.giant) {
     const rr = s.r + Math.sin(time * 9) * 3
     const hue = (time * 300) % 360
@@ -1586,7 +1586,7 @@ function drawShot(ctx: CanvasRenderingContext2D, s: Shot, time: number, vfx = 'c
     return
   }
   if (s.kind === 'star') {
-    // â­ Rocky's golden star bubble
+    // ⭐ Rocky's golden star bubble
     starPath(ctx, s.x, s.y, s.r + 2, (s.r + 2) * 0.45, 5, s.wob * 2 - Math.PI / 2)
     ctx.fillStyle = COLORS.sun
     ctx.fill()
@@ -1595,7 +1595,7 @@ function drawShot(ctx: CanvasRenderingContext2D, s: Shot, time: number, vfx = 'c
     ctx.lineJoin = 'round'
     ctx.stroke()
   } else if (s.kind === 'water') {
-    // ðŸ’§ Dolly's splashy water bubble
+    // 💧 Dolly's splashy water bubble
     ctx.beginPath()
     ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2)
     ctx.fillStyle = 'rgba(190,235,255,0.92)'
@@ -1606,7 +1606,7 @@ function drawShot(ctx: CanvasRenderingContext2D, s: Shot, time: number, vfx = 'c
     ctx.fillStyle = 'rgba(255,255,255,0.9)'
     circle(ctx, s.x - 3.5, s.y - 3.5, 2.8)
   } else if (s.kind === 'heart') {
-    // ðŸ’— Bunny's wobbly love bubble
+    // 💗 Bunny's wobbly love bubble
     heartPath(ctx, s.x, s.y, s.r + 2)
     ctx.fillStyle = '#ff9ec4'
     ctx.fill()
@@ -1616,7 +1616,7 @@ function drawShot(ctx: CanvasRenderingContext2D, s: Shot, time: number, vfx = 'c
     ctx.fillStyle = 'rgba(255,255,255,0.85)'
     circle(ctx, s.x - s.r * 0.35, s.y - s.r * 0.5, 2.2)
   } else {
-    // ðŸŒˆ Zippy's rainbow bubble â€” it cycles colors as it flies!
+    // 🌈 Zippy's rainbow bubble — it cycles colors as it flies!
     const hue = (time * 220 + s.wob * 57) % 360
     ctx.beginPath()
     ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2)
@@ -1630,8 +1630,8 @@ function drawShot(ctx: CanvasRenderingContext2D, s: Shot, time: number, vfx = 'c
   }
 }
 
-/* ðŸŽ draw a gift power-up: a big glowing bubble with a friendly symbol
-   inside â€” bright, bubbly & impossible to find scary! */
+/* 🎁 draw a gift power-up: a big glowing bubble with a friendly symbol
+   inside — bright, bubbly & impossible to find scary! */
 function drawPowerUp(ctx: CanvasRenderingContext2D, u: PowerUpDrop, time: number) {
   const cfg = POWERUPS[u.type]
   ctx.save()
@@ -1662,8 +1662,8 @@ function drawPowerUp(ctx: CanvasRenderingContext2D, u: PowerUpDrop, time: number
   ctx.restore()
 }
 
-/* â­ a tiny bonus star tumbling down â€” catch it for extra stars! */
-/* ðŸŒŸ an enemy star projectile - red/crimson glowing hazard! */
+/* ⭐ a tiny bonus star tumbling down — catch it for extra stars! */
+/* 🌟 an enemy star projectile - red/crimson glowing hazard! */
 function drawEnemyStar(ctx: CanvasRenderingContext2D, es: EnemyStar) {
   ctx.save()
   starPath(ctx, es.x, es.y, 12, 5, 5, es.rot)
@@ -1687,9 +1687,9 @@ function drawStarDrop(ctx: CanvasRenderingContext2D, st: StarDrop) {
   ctx.restore()
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   ðŸŽ‰ PARTICLES â€” confetti, sparkles, pop-rings & floating text
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* ═══════════════════════════════════════════════════════════════════════
+   🎉 PARTICLES — confetti, sparkles, pop-rings & floating text
+   ═══════════════════════════════════════════════════════════════════════ */
 function addText(g: GameData, x: number, y: number, text: string, color: string, size = 22) {
   g.parts.push({
     x, y, vx: 0, vy: -48, life: 1, maxLife: 1, color, size, rot: 0, vr: 0, kind: 'text', text,
@@ -1725,7 +1725,7 @@ function burst(g: GameData, x: number, y: number, _color?: string) {
     })
   }
   addText(g, x, y - 6, pick(['Pop!', 'Wow!', 'Yay!']), pick(['#ff8fb1', '#7fd8be', '#b18aff']))
-  addText(g, x + 16, y - 30, '+1â­', '#e8a800', 15)
+  addText(g, x + 16, y - 30, '+1⭐', '#e8a800', 15)
   // keep the particle list short & sweet
   if (g.parts.length > 90) g.parts.splice(0, g.parts.length - 90)
 }
@@ -1745,7 +1745,7 @@ function bigCelebration(g: GameData) {
   }
 }
 
-/* ðŸŽ† happy fireworks for big celebrations (boss defeats!) */
+/* 🎆 happy fireworks for big celebrations (boss defeats!) */
 function fireworks(g: GameData) {
   for (let k = 0; k < 4; k++) {
     const fx = rand(g.w * 0.2, g.w * 0.8)
@@ -1838,9 +1838,9 @@ function drawParticles(ctx: CanvasRenderingContext2D, g: GameData) {
 
 /* everything currently on screen, painted in the right order */
 
-/* ðŸ¹ AIMING TRAJECTORY ARROW
+/* 🏹 AIMING TRAJECTORY ARROW
    Draws a bouncy dotted arc with an arrow head showing the shot angle! */
-/* ðŸ‘» Draw Asynchronous Ghost Rival Pal */
+/* 👻 Draw Asynchronous Ghost Rival Pal */
 function drawGhostRival(ctx: CanvasRenderingContext2D, g: GameData) {
   const gr = g.ghostRival
   if (!gr || !gr.active) return
@@ -1866,7 +1866,7 @@ function drawGhostRival(ctx: CanvasRenderingContext2D, g: GameData) {
   ctx.textAlign = 'center'
   ctx.lineWidth = 3
   ctx.strokeStyle = 'rgba(0,0,0,0.45)'
-  const tagText = gr.defeated ? `ðŸ† ${gr.name} (DEFEATED!)` : `ðŸ‘» ${gr.name} (${gr.score}â­)`
+  const tagText = gr.defeated ? `🏆 ${gr.name} (DEFEATED!)` : `👻 ${gr.name} (${gr.score}⭐)`
   ctx.strokeText(tagText, gr.x, gr.y - 42)
   ctx.fillStyle = gr.defeated ? '#4ade80' : '#38bdf8'
   ctx.fillText(tagText, gr.x, gr.y - 42)
@@ -1911,7 +1911,7 @@ function render(ctx: CanvasRenderingContext2D, g: GameData) {
   drawParticles(ctx, g)
   ctx.restore()
 
-  // âš¡ Phase Dash Speed-Warp & Chromatic Lens Flare
+  // ⚡ Phase Dash Speed-Warp & Chromatic Lens Flare
   if (g.dashInvuln > 0 && !reducedMotion) {
     ctx.save()
     const warpAlpha = Math.min(0.35, g.dashInvuln * 1.5)
@@ -1929,7 +1929,7 @@ function render(ctx: CanvasRenderingContext2D, g: GameData) {
     ctx.restore()
   }
 
-  // ðŸ’¥ Giant Pop & Ultimate Shockwave Flare
+  // 💥 Giant Pop & Ultimate Shockwave Flare
   if (g.shake > 20 && !reducedMotion) {
     ctx.save()
     const flareAlpha = Math.min(0.28, (g.shake - 20) / 20)
@@ -1938,7 +1938,7 @@ function render(ctx: CanvasRenderingContext2D, g: GameData) {
     ctx.restore()
   }
 
-  // âš¡ Frenzy Bubble Rush â€” vibrant rainbow energetic edge aura!
+  // ⚡ Frenzy Bubble Rush — vibrant rainbow energetic edge aura!
   if (g.frenzyActive) {
     const aura = ctx.createRadialGradient(g.w / 2, g.h / 2, g.h * 0.2, g.w / 2, g.h / 2, g.h * 0.75)
     const hue = (g.time * 260) % 360
@@ -1949,14 +1949,14 @@ function render(ctx: CanvasRenderingContext2D, g: GameData) {
     ctx.fillRect(0, 0, g.w, g.h)
   }
 
-  // âš¡ Bullet Time / Slow-Mo Matrix Vignette
+  // ⚡ Bullet Time / Slow-Mo Matrix Vignette
   if (g.bulletTime > 0) {
     const alpha = Math.min(0.28, g.bulletTime)
     ctx.fillStyle = `rgba(14, 165, 233, ${alpha})`
     ctx.fillRect(0, 0, g.w, g.h)
   }
 
-  // ðŸš¨ Danger Low-HP Heartbeat Pulse Vignette (1 heart remaining)
+  // 🚨 Danger Low-HP Heartbeat Pulse Vignette (1 heart remaining)
   if (g.hearts === 1 && g.state === 'playing') {
     const pulse = Math.sin(g.time * 8) * 0.5 + 0.5
     const dangerGrad = ctx.createRadialGradient(g.w / 2, g.h / 2, g.h * 0.28, g.w / 2, g.h / 2, g.h * 0.78)
@@ -1967,7 +1967,7 @@ function render(ctx: CanvasRenderingContext2D, g: GameData) {
     ctx.fillRect(0, 0, g.w, g.h)
   }
 
-  // ðŸŒ Slow Motion dreamy glow â€” a soft sleepy ring around the edges
+  // 🐌 Slow Motion dreamy glow — a soft sleepy ring around the edges
   if (g.active?.type === 'slow') {
     const grad = ctx.createRadialGradient(g.w / 2, g.h / 2, g.h * 0.18, g.w / 2, g.h / 2, g.h * 0.72)
     grad.addColorStop(0, 'rgba(255,255,255,0)')
@@ -1977,10 +1977,10 @@ function render(ctx: CanvasRenderingContext2D, g: GameData) {
   }
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   ðŸ•¹ THE GAME COMPONENT â€” wires everything together
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
-/* ðŸ–¼ A tiny canvas that draws any pal â€” used on the selection cards and
+/* ═══════════════════════════════════════════════════════════════════════
+   🕹 THE GAME COMPONENT — wires everything together
+   ═══════════════════════════════════════════════════════════════════════ */
+/* 🖼 A tiny canvas that draws any pal — used on the selection cards and
    next to the hearts. Same art as the game, so everyone matches! */
 function CharacterPortrait({ id, size, expr = 'smile' }: { id: CharacterId; size: number; expr?: FaceExpr }) {
   const ref = useRef<HTMLCanvasElement | null>(null)
@@ -2042,7 +2042,7 @@ export default function Home() {
   // runs at 60fps inside refs so React never slows it down)
   const [ui, setUi] = useState<UIState>('menu')
   // NOTE: the first render must match the server exactly, so the goal/hearts
-  // here are always the kids values â€” the loop corrects them right after mounting.
+  // here are always the kids values — the loop corrects them right after mounting.
   const [hud, setHud] = useState({
     level: 0,
     popped: 0,
@@ -2074,7 +2074,7 @@ export default function Home() {
   const [showHelp, setShowHelp] = useState(false)
   const [hurtKey, setHurtKey] = useState(0) // changing this re-plays the heart-shake
   const [friend, setFriend] = useState<IntroInfo | null>(null) // "Meet a new friend!" pop-up
-  const [lastMode, setLastMode] = useState<Mode | null>(null) // â­ chip on the mode you played last time
+  const [lastMode, setLastMode] = useState<Mode | null>(null) // ⭐ chip on the mode you played last time
   const [pal, setPal] = useState<CharacterId>('rocky') // pal highlighted on the selection screen
   const [selectedWorld, setSelectedWorld] = useState<number>(1) // active world on the 120-level select map
   const [saveData, setSaveData] = useState<SavedGameData | null>(null)
@@ -2159,7 +2159,7 @@ export default function Home() {
     const ro = new ResizeObserver(resize)
     ro.observe(wrap)
 
-    /* copy game values into React state â€” throttled for continuous timers, immediate for discrete changes */
+    /* copy game values into React state — throttled for continuous timers, immediate for discrete changes */
     let lastContinuousSync = 0
     let lastHud = {
       level: -1,
@@ -2292,14 +2292,14 @@ export default function Home() {
       })
     }
 
-    /* ðŸ«§ fire your pal's special bubble! (star / water / heart / rainbow)
-       ðŸŒˆ with the Rainbow Bubbles power, every shot is a fan of THREE! */
+    /* 🫧 fire your pal's special bubble! (star / water / heart / rainbow)
+       🌈 with the Rainbow Bubbles power, every shot is a fan of THREE! */
     const shootNow = () => {
       if (g.state !== 'playing' || g.player.cool > 0) return
       const kind = CHARACTERS[g.character].bubble
       const py = g.h - 96
 
-      // âš¡ FRENZY BUBBLE RUSH: Hyper-speed triple rainbow barrage!
+      // ⚡ FRENZY BUBBLE RUSH: Hyper-speed triple rainbow barrage!
       if (g.frenzyActive) {
         g.player.cool = 0.11 // Ultra rapid-fire
         const angles = [-0.22, 0, 0.22]
@@ -2320,11 +2320,11 @@ export default function Home() {
       }
 
       if (g.mode === 'adults' || g.mode === 'endless') {
-        // ðŸŽ¯ GROWN-UPS & ENDLESS MODE: Character perks (firing straight upward)
+        // 🎯 GROWN-UPS & ENDLESS MODE: Character perks (firing straight upward)
         const fan = g.active?.type === 'rainbow' ? [-0.24, 0, 0.24] : [0]
 
         if (g.character === 'rocky') {
-          // ðŸš€ Rocky: Heavy Piercing Star Shot (pierces 2 enemies!)
+          // 🚀 Rocky: Heavy Piercing Star Shot (pierces 2 enemies!)
           g.player.cool = 0.52
           for (const offset of fan) {
             g.shots.push({
@@ -2339,7 +2339,7 @@ export default function Home() {
             })
           }
         } else if (g.character === 'dolly') {
-          // ðŸ¬ Dolly: Twin Hydro-Volley (fires 2 parallel bubbles side by side)
+          // 🐬 Dolly: Twin Hydro-Volley (fires 2 parallel bubbles side by side)
           g.player.cool = 0.44
           for (const sign of [-1, 1]) {
             for (const offset of fan) {
@@ -2355,7 +2355,7 @@ export default function Home() {
             }
           }
         } else if (g.character === 'bunny') {
-          // ðŸ° Bunny: Rapid-Fire Love Blaster (super fast fire rate!)
+          // 🐰 Bunny: Rapid-Fire Love Blaster (super fast fire rate!)
           g.player.cool = 0.22
           for (const offset of fan) {
             g.shots.push({
@@ -2369,7 +2369,7 @@ export default function Home() {
             })
           }
         } else if (g.character === 'zippy') {
-          // ðŸ¤– Zippy: Rainbow Pop
+          // 🤖 Zippy: Rainbow Pop
           g.player.cool = 0.40
           for (const offset of fan) {
             g.shots.push({
@@ -2383,7 +2383,7 @@ export default function Home() {
             })
           }
         } else if (g.character === 'panda') {
-          // ðŸ¼ Panda: Giant Clover Piercer (pierces 3 enemies!)
+          // 🐼 Panda: Giant Clover Piercer (pierces 3 enemies!)
           g.player.cool = 0.58
           for (const offset of fan) {
             g.shots.push({
@@ -2398,7 +2398,7 @@ export default function Home() {
             })
           }
         } else {
-          // ðŸ± Kitty: Sparkle Spread (fires 3 mini heart pellets)
+          // 🐱 Kitty: Sparkle Spread (fires 3 mini heart pellets)
           g.player.cool = 0.38
           const pelletOffsets = [-0.18, 0, 0.18]
           for (const pOff of pelletOffsets) {
@@ -2417,7 +2417,7 @@ export default function Home() {
           }
         }
       } else {
-        // ðŸ§’ KIDS MODE: Unchanged! Simple, friendly, straight shots
+        // 🧒 KIDS MODE: Unchanged! Simple, friendly, straight shots
         g.player.cool = getModeConfig(g.mode).shootCooldown
         const fan = g.active?.type === 'rainbow' ? [-0.24, 0, 0.24] : [0]
         for (const offset of fan) {
@@ -2433,7 +2433,7 @@ export default function Home() {
         }
       }
 
-      // âš¡ Milestone 2 Endless Rogue-Lite Perk Upgrades
+      // ⚡ Milestone 2 Endless Rogue-Lite Perk Upgrades
       if (g.mode === 'endless') {
         if (g.perks?.includes('recoil')) {
           g.player.cool *= 0.72 // 28% faster fire rate!
@@ -2463,7 +2463,7 @@ export default function Home() {
       audio.shoot()
     }
 
-    /* âš¡ Phase Dash / Reflex Dodge â€” sudden warp burst with invulnerability frames */
+    /* ⚡ Phase Dash / Reflex Dodge — sudden warp burst with invulnerability frames */
     const triggerDash = (dir?: number) => {
       if (g.state !== 'playing' || g.dashCooldown > 0) return
       const p = g.player
@@ -2495,11 +2495,11 @@ export default function Home() {
       g.shake = Math.max(g.shake, 4)
       audio.dash()
       haptics.dash()
-      addText(g, p.x, g.h - 130, 'âš¡ DASH!', '#38bdf8', 19)
+      addText(g, p.x, g.h - 130, '⚡ DASH!', '#38bdf8', 19)
       syncHud()
     }
 
-    /* ðŸ’¥ PAL OVERDRIVE ULTIMATE â€” Chargeable signature super ability! */
+    /* 💥 PAL OVERDRIVE ULTIMATE — Chargeable signature super ability! */
     const triggerUltimate = () => {
       if (g.state !== 'playing' || (g.ultCharge || 0) < 100) return
       g.ultCharge = 0
@@ -2532,7 +2532,7 @@ export default function Home() {
       }
 
       if (g.character === 'rocky') {
-        // ðŸš€ ROCKY: METEOR BARRAGE â€” 18 giant piercing shooting stars rain down
+        // 🚀 ROCKY: METEOR BARRAGE — 18 giant piercing shooting stars rain down
         for (let s = 0; s < 18; s++) {
           const sx = rand(40, g.w - 40)
           const sy = -rand(20, 240)
@@ -2549,7 +2549,7 @@ export default function Home() {
         }
         g.enemyStars.length = 0
       } else if (g.character === 'dolly') {
-        // ðŸ¬ DOLLY: TSUNAMI VORTEX â€” cleansing whirlpool sweeps all projectiles into stars, lifts & damages enemies
+        // 🐬 DOLLY: TSUNAMI VORTEX — cleansing whirlpool sweeps all projectiles into stars, lifts & damages enemies
         g.tsunamiActive = 3.0
         for (const es of g.enemyStars) {
           g.starDrops.push({
@@ -2571,12 +2571,12 @@ export default function Home() {
           burst(g, m.x, m.y, '#0284c7')
         }
       } else if (g.character === 'bunny') {
-        // ðŸ° BUNNY: HEART BLOSSOM â€” bullet time time-freeze + converts up to 5 stars into gifts & heals player!
+        // 🐰 BUNNY: HEART BLOSSOM — bullet time time-freeze + converts up to 5 stars into gifts & heals player!
         g.bulletTime = 1.8
         const maxH = getModeConfig(g.mode).hearts
         if (g.hearts < maxH) {
           g.hearts++
-          addText(g, g.player.x, palY - 45, 'ðŸ’— +1 HEART RESTORED!', '#f43f5e', 22)
+          addText(g, g.player.x, palY - 45, '💗 +1 HEART RESTORED!', '#f43f5e', 22)
         }
         for (const es of g.enemyStars) {
           g.powerups.push({
@@ -2598,7 +2598,7 @@ export default function Home() {
           burst(g, m.x, m.y, '#f43f5e')
         }
       } else if (g.character === 'zippy') {
-        // ðŸ¤– ZIPPY: LASER OVERLOAD â€” twin hypersonic ricochet laser beams bounce for 4.5 seconds
+        // 🤖 ZIPPY: LASER OVERLOAD — twin hypersonic ricochet laser beams bounce for 4.5 seconds
         g.laserTimer = 4.5
         g.enemyStars.length = 0
         for (const dir of [-1, -0.5, 0.5, 1]) {
@@ -2615,7 +2615,7 @@ export default function Home() {
           })
         }
       } else if (g.character === 'panda') {
-        // ðŸ¼ PANDA: BAMBOO HURRICANE â€” emerald crescent barrage slicing all rows
+        // 🐼 PANDA: BAMBOO HURRICANE — emerald crescent barrage slicing all rows
         g.enemyStars.length = 0
         for (let row = 0; row < 5; row++) {
           const sy = 80 + row * 80
@@ -2638,7 +2638,7 @@ export default function Home() {
           burst(g, m.x, m.y, '#10b981')
         }
       } else {
-        // ðŸ± KITTY: SUPERNOVA SPARKLE â€” 360-degree radiant celestial glitter explosion
+        // 🐱 KITTY: SUPERNOVA SPARKLE — 360-degree radiant celestial glitter explosion
         g.enemyStars.length = 0
         for (let ang = 0; ang < Math.PI * 2; ang += Math.PI / 10) {
           g.shots.push({
@@ -2698,13 +2698,13 @@ export default function Home() {
       const activeSave = loadLocalSave()
       if (activeSave.activeBooster === 'shield') {
         g.shield = true
-        addText(g, g.w / 2, g.h * 0.45, 'ðŸ«§ BOOSTER: SHIELD READY!', '#38bdf8', 22)
+        addText(g, g.w / 2, g.h * 0.45, '🫧 BOOSTER: SHIELD READY!', '#38bdf8', 22)
       } else if (activeSave.activeBooster === 'heart') {
         g.hearts = getModeConfig(g.mode).hearts + 1
-        addText(g, g.w / 2, g.h * 0.45, 'ðŸ’— BOOSTER: +1 EXTRA HEART!', '#f43f5e', 22)
+        addText(g, g.w / 2, g.h * 0.45, '💗 BOOSTER: +1 EXTRA HEART!', '#f43f5e', 22)
       } else if (activeSave.activeBooster === 'magnet') {
         g.active = { type: 'magnet', t: 25, max: 25, startedAt: g.time }
-        addText(g, g.w / 2, g.h * 0.45, 'ðŸ§² BOOSTER: STAR MAGNET!', '#fbbf24', 22)
+        addText(g, g.w / 2, g.h * 0.45, '🧲 BOOSTER: STAR MAGNET!', '#fbbf24', 22)
       }
       // Consume booster after starting
       if (activeSave.activeBooster) {
@@ -2715,12 +2715,12 @@ export default function Home() {
       g.cosmetic = activeSave.activeCosmetic || 'none'
       g.vfx = activeSave.activeVFX || 'classic'
 
-      // ðŸ‘» Set up Ghost Rival for endless or adult runs
+      // 👻 Set up Ghost Rival for endless or adult runs
       if (!g.ghostRival && (g.mode === 'endless' || g.mode === 'adults')) {
         const rivalScore = g.mode === 'endless' ? Math.max(300, (activeSave.endlessHighScore || 500)) : 400
         g.ghostRival = {
           active: true,
-          name: activeSave.profile?.displayName ? `Ghost ${activeSave.profile.displayName}` : 'âš¡ Turbo Rival',
+          name: activeSave.profile?.displayName ? `Ghost ${activeSave.profile.displayName}` : '⚡ Turbo Rival',
           score: rivalScore,
           wave: activeSave.endlessMaxWave || 4,
           pal: 'zippy',
@@ -2742,15 +2742,15 @@ export default function Home() {
       g.state = 'playing'
       setUi('playing')
       if (g.mode === 'endless') {
-        addText(g, g.w / 2, g.h * 0.35, `ðŸŒŠ WAVE ${g.endlessWave || 1} â€” GO!`, '#38bdf8', 34)
+        addText(g, g.w / 2, g.h * 0.35, `🌊 WAVE ${g.endlessWave || 1} — GO!`, '#38bdf8', 34)
       } else {
-        addText(g, g.w / 2, g.h * 0.35, `${levelsOf(g.mode)[g.level].name} â€” GO!`, '#ff8fb1')
+        addText(g, g.w / 2, g.h * 0.35, `${levelsOf(g.mode)[g.level].name} — GO!`, '#ff8fb1')
       }
       audio.startMusic(getModeConfig(g.mode).fastMusic)
       syncHud()
     }
 
-    /* mode picked! now off to choose your pal ðŸš€ðŸ¬ðŸ°ðŸ¤– */
+    /* mode picked! now off to choose your pal 🚀🐬🐰🤖 */
     const pickMode = (m: Mode) => {
       audio.init()
       audio.click()
@@ -2765,21 +2765,21 @@ export default function Home() {
         setSaveData(save)
         setSelectedWorld(Math.floor(g.level / 10) + 1)
       } catch {
-        /* private browsing â€” no problem */
+        /* private browsing — no problem */
       }
       g.state = 'charSelect'
       setUi('charSelect')
       syncHud()
     }
 
-    /* change your mind â€” back to the mode screen */
+    /* change your mind — back to the mode screen */
     const backToModes = () => {
       audio.click()
       g.state = 'modeSelect'
       setUi('modeSelect')
     }
 
-    /* tap a pal card â€” hear their happy pop & see them glow! */
+    /* tap a pal card — hear their happy pop & see them glow! */
     const selectCharacter = (c: CharacterId) => {
       audio.init()
       if (SECRET_PALS.some((sp) => sp.id === c) && !loadLocalSave().unlockedCharacters?.includes(c)) {
@@ -2792,11 +2792,11 @@ export default function Home() {
       try {
         localStorage.setItem('bubblePopCharacter', c) // remember your pal
       } catch {
-        /* private browsing â€” no problem */
+        /* private browsing — no problem */
       }
     }
 
-    /* LET'S GO! â†’ Resume at your highest unlocked level (or chosen level) with your pal! */
+    /* LET'S GO! → Resume at your highest unlocked level (or chosen level) with your pal! */
     const startGame = (chosenLevel?: number) => {
       audio.init()
       audio.click()
@@ -2814,14 +2814,14 @@ export default function Home() {
       g.level = clamp(targetLvl, 0, 119)
       g.score = save.totalStars || 0
       g.hearts = getModeConfig(g.mode).hearts
-      g.seen = {} // every new playthrough re-introduces the friends ðŸ‘‹
-      g.seenPower = {} // ...and the power-up how-to pop-ups too! ðŸŽ
+      g.seen = {} // every new playthrough re-introduces the friends 👋
+      g.seenPower = {} // ...and the power-up how-to pop-ups too! 🎁
       g.active = null
       g.shield = false
       beginLevel()
     }
 
-    /* âš¡ Endless Overdrive Rogue-Lite Perk Drafting */
+    /* ⚡ Endless Overdrive Rogue-Lite Perk Drafting */
     const triggerPerkDraft = () => {
       // Clear hazards & projectiles to protect player
       g.enemyStars.length = 0
@@ -2861,7 +2861,7 @@ export default function Home() {
       audio.pop(g.streak)
       haptics.pop()
       g.shake = 12
-      addText(g, g.w / 2, g.h * 0.45, `+ ${perk.name}! âš¡`, '#ffd93d', 30)
+      addText(g, g.w / 2, g.h * 0.45, `+ ${perk.name}! ⚡`, '#ffd93d', 30)
 
       // Advance wave
       g.endlessWave = (g.endlessWave || 1) + 1
@@ -2873,7 +2873,7 @@ export default function Home() {
       g.draftChoices = []
       g.state = 'playing'
       setUi('playing')
-      addText(g, g.w / 2, g.h * 0.35, `ðŸŒŠ WAVE ${g.endlessWave} â€” GO!`, '#38bdf8', 34)
+      addText(g, g.w / 2, g.h * 0.35, `🌊 WAVE ${g.endlessWave} — GO!`, '#38bdf8', 34)
       syncHud()
     }
 
@@ -2894,7 +2894,7 @@ export default function Home() {
       setUi('levelSelect')
     }
 
-    /* â¸ï¸ Pause the action anytime in the middle of gameplay */
+    /* ⏸️ Pause the action anytime in the middle of gameplay */
     const togglePause = () => {
       audio.click()
       if (g.state === 'playing') {
@@ -2926,7 +2926,7 @@ export default function Home() {
     const next = () => {
       audio.click()
       g.level++
-      g.hearts = getModeConfig(g.mode).hearts // fresh hearts every level â€” kind & easy!
+      g.hearts = getModeConfig(g.mode).hearts // fresh hearts every level — kind & easy!
       beginLevel()
     }
 
@@ -2947,7 +2947,7 @@ export default function Home() {
       syncHud()
     }
 
-    /* menu: the big START button was pressed â€” now show "who's flying today?" */
+    /* menu: the big START button was pressed — now show "who's flying today?" */
     const showModes = () => {
       audio.init()
       audio.click()
@@ -2955,7 +2955,7 @@ export default function Home() {
       setUi('modeSelect')
     }
 
-    /* ðŸ‘‹ quit (lives only on the end screens) â†’ a friendly goodbye screen */
+    /* 👋 quit (lives only on the end screens) → a friendly goodbye screen */
     const bye = () => {
       audio.click()
       g.monsters.length = 0
@@ -2983,12 +2983,12 @@ export default function Home() {
         triggerPerkDraft()
         return
       }
-      // hush any "new friend" pop-ups â€” the reward screen takes the stage!
+      // hush any "new friend" pop-ups — the reward screen takes the stage!
       g.introQueue.length = 0
       if (introTimer.id) clearTimeout(introTimer.id)
       g.introBusy = false
       setFriend(null)
-      g.player.cheer = 3 // ðŸ¥³ your pal cheers behind the reward screen!
+      g.player.cheer = 3 // 🥳 your pal cheers behind the reward screen!
       const maxHearts = getModeConfig(g.mode).hearts
       const earned = g.hearts >= maxHearts ? 3 : g.hearts >= Math.ceil(maxHearts / 2) ? 2 : 1
       setStars(earned)
@@ -3012,7 +3012,7 @@ export default function Home() {
       syncHud()
     }
 
-    /* a monster reached the ground â€” lose one heart, stay cheerful */
+    /* a monster reached the ground — lose one heart, stay cheerful */
     const loseHeart = (m: Monster) => {
       g.hearts--
       g.streak = 0 // Reset pop streak on mistake
@@ -3021,18 +3021,18 @@ export default function Home() {
       g.decayTimer = 0
       if (!g.frenzyActive) g.frenzyMeter = Math.max(0, g.frenzyMeter - 25)
       syncHud()
-      g.player.surprised = 1.2 // ðŸ˜® "uh-oh!" face for a moment
+      g.player.surprised = 1.2 // 😮 "uh-oh!" face for a moment
       setHurtKey((k) => k + 1)
       audio.oops()
       haptics.hurt()
       addText(g, clamp(m.x, 60, g.w - 60), g.h - 150, 'Oops!', '#ff8fb1')
 
-      // ðŸ§’ KIDS MODE SAFETY NET: The "No Game Over" Bubble Rescue
+      // 🧒 KIDS MODE SAFETY NET: The "No Game Over" Bubble Rescue
       if (g.hearts <= 0) {
         if (g.mode === 'kids') {
           g.hearts = MODES.kids.hearts
           audio.giantPop()
-          addText(g, g.w / 2, g.h * 0.5, 'ðŸ«§ BUBBLE RESCUE! ðŸŒŸ', '#ffd93d', 26)
+          addText(g, g.w / 2, g.h * 0.5, '🫧 BUBBLE RESCUE! 🌟', '#ffd93d', 26)
           // shower stars and push active low hazards back
           for (let k = 0; k < 12; k++) {
             g.parts.push({
@@ -3068,7 +3068,7 @@ export default function Home() {
       syncHud()
     }
 
-    /* ðŸ‘‹ "Meet a new friend!" pop-up plumbing â€” each pop-up gets the stage
+    /* 👋 "Meet a new friend!" pop-up plumbing — each pop-up gets the stage
        for ~2.6 seconds, with a happy chime, then the next one takes over. */
     const introTimer = { id: null as ReturnType<typeof setTimeout> | null }
     const showNextIntro = () => {
@@ -3086,10 +3086,10 @@ export default function Home() {
       }, 2600)
     }
 
-    /* â•â•â•â•â•â•â•â• ðŸŽ POWER-UP plumbing â€” gifts, bonus stars & the GIANT POP â•â•â•â•â•â•â•â•
+    /* ════════ 🎁 POWER-UP plumbing — gifts, bonus stars & the GIANT POP ════════
        Everything a collected gift DOES lives right here, in one cozy spot. */
 
-    /* ðŸ‘‘ the big pal is popped â€” fireworks & a big star bonus!
+    /* 👑 the big pal is popped — fireworks & a big star bonus!
        (used by bubble boops AND by the Giant Pop) */
     const defeatBoss = (j: number) => {
       const m = g.monsters[j]
@@ -3100,21 +3100,21 @@ export default function Home() {
       fireworks(g)
       g.score += b.bonus
       persistStars(g.score)
-      addText(g, m.x, m.y - 46, `+${b.bonus} â­ VICTORY BONUS!`, '#e8a800', 28)
-      addText(g, m.x, m.y - 82, 'VICTORY POP! ðŸŽ†', '#ff007f', 36)
+      addText(g, m.x, m.y - 46, `+${b.bonus} ⭐ VICTORY BONUS!`, '#e8a800', 28)
+      addText(g, m.x, m.y - 82, 'VICTORY POP! 🎆', '#ff007f', 36)
       audio.bossDown()
       audio.giantPop()
       haptics.bossPhase()
       completeLevel()
     }
 
-    /* â­ a bonus star was caught â€” sparkle & score! */
+    /* ⭐ a bonus star was caught — sparkle & score! */
     const collectStar = (st: StarDrop) => {
       g.score += PU.starValue
       persistStars(g.score)
       audio.pop(g.streak)
       haptics.pop()
-      addText(g, st.x, st.y - 8, `+${PU.starValue}â­`, '#e8a800', 17)
+      addText(g, st.x, st.y - 8, `+${PU.starValue}⭐`, '#e8a800', 17)
       for (let k = 0; k < 6; k++) {
         g.parts.push({
           x: st.x, y: st.y,
@@ -3126,7 +3126,7 @@ export default function Home() {
       }
     }
 
-    /* hearts are low? the Heart Refill drops much more often ðŸ’—
+    /* hearts are low? the Heart Refill drops much more often 💗
        hearts are full? it almost never drops (no wasted gifts!) */
     const heartWeight = () => (g.hearts <= 2 ? 3 : g.hearts >= getModeConfig(g.mode).hearts ? 0.25 : 1)
 
@@ -3160,7 +3160,7 @@ export default function Home() {
       })
     }
 
-    /* COLLECTED! happy sound Â· sparkles Â· your pal does a little cheer ðŸ¥³ */
+    /* COLLECTED! happy sound · sparkles · your pal does a little cheer 🥳 */
     const collectPowerUp = (type: PowerUpType, x: number, y: number) => {
       const cfg = POWERUPS[type]
       audio.powerUp()
@@ -3181,8 +3181,8 @@ export default function Home() {
       if (type === 'heart') {
         const maxHearts = getModeConfig(g.mode).hearts
         if (g.hearts < maxHearts) {
-          g.hearts++ // one heart back â€” up to the maximum!
-          addText(g, g.player.x, g.h - 170, '+1 ðŸ’—', '#ff8fb1', 22)
+          g.hearts++ // one heart back — up to the maximum!
+          addText(g, g.player.x, g.h - 170, '+1 💗', '#ff8fb1', 22)
         } else {
           addText(g, g.player.x, g.h - 170, 'Hearts full!', '#ff8fb1', 18)
         }
@@ -3191,7 +3191,7 @@ export default function Home() {
       } else if (type === 'giant') {
         launchGiant()
       } else {
-        // timed powers: only ONE at a time â€” a new gift replaces the old one!
+        // timed powers: only ONE at a time — a new gift replaces the old one!
         g.active = { type, t: cfg.duration, max: cfg.duration, startedAt: g.time }
       }
       // first time ever getting this gift? show the friendly how-to pop-up!
@@ -3203,7 +3203,7 @@ export default function Home() {
       syncHud()
     }
 
-    /* ðŸ’¥ the Giant Pop: one super-sized bubble rises from your palâ€¦ */
+    /* 💥 the Giant Pop: one super-sized bubble rises from your pal… */
     const launchGiant = () => {
       g.shots.push({
         x: g.player.x,
@@ -3216,8 +3216,8 @@ export default function Home() {
       })
     }
 
-    /* â€¦and BURSTS into a giant confetti party that pops EVERY friend on
-       screen at once! (Big bosses only lose a few star points â€” no shortcuts
+    /* …and BURSTS into a giant confetti party that pops EVERY friend on
+       screen at once! (Big bosses only lose a few star points — no shortcuts
        past the level's big pal!) */
     const giantBurst = (gx: number, gy: number) => {
       audio.giantPop()
@@ -3237,7 +3237,7 @@ export default function Home() {
             g.bulletTime = 1.6
             g.shake = 16
             audio.frenzyStart()
-            addText(g, m.x, m.y - m.r - 28, 'ðŸ‘‘ K.O.!', '#ffd93d', 34)
+            addText(g, m.x, m.y - m.r - 28, '👑 K.O.!', '#ffd93d', 34)
             continue
           }
           continue
@@ -3256,9 +3256,9 @@ export default function Home() {
       syncHud()
     }
 
-    /* ðŸ‘¾ make a new silly friend at the top of the sky!
+    /* 👾 make a new silly friend at the top of the sky!
        Which friend? A weighted pick from every enemy whose "fromLevel"
-       has arrived â€” so new pals join the party gradually, level by level. */
+       has arrived — so new pals join the party gradually, level by level. */
     const spawnMonster = (L: LevelConfig) => {
       const [rMin, rMax] = getModeConfig(g.mode).monsterRadius // grown-ups get tinier targets!
       const types = (Object.keys(ENEMIES) as EnemyType[]).filter((k) => {
@@ -3281,7 +3281,7 @@ export default function Home() {
       }
       const cfg = ENEMIES[type]
       const r = rand(rMin, rMax) * cfg.sizeMul
-      // never appear right on top of the player â€” keep a friendly gap!
+      // never appear right on top of the player — keep a friendly gap!
       let baseX = g.w / 2
       for (let tries = 0; tries < 8; tries++) {
         baseX = rand(r + 12, g.w - r - 12)
@@ -3323,8 +3323,8 @@ export default function Home() {
       }
     }
 
-    /* ðŸ‘‘ HERE COMES THE BOSS! One big friendly pal guards the end of every
-       level (Giant Jelly â†’ Big Bouncy Bunny â†’ King Blobby). It glides side
+    /* 👑 HERE COMES THE BOSS! One big friendly pal guards the end of every
+       level (Giant Jelly → Big Bouncy Bunny → King Blobby). It glides side
        to side, can never reach the ground, and pops into fireworks when
        all of its little health stars are booped away! */
     const spawnBoss = () => {
@@ -3361,21 +3361,21 @@ export default function Home() {
       g.bossSpawned = true
       g.introQueue.push({ name: b.name, emoji: b.emoji, hint: 'boop it until every star is gone!', boss: true })
       showNextIntro()
-      addText(g, g.w / 2, g.h * 0.38, g.mode === 'endless' ? 'âš¡ ELITE BOSS WAVE!' : 'BOSS TIME!', '#f278ab', 30)
+      addText(g, g.w / 2, g.h * 0.38, g.mode === 'endless' ? '⚡ ELITE BOSS WAVE!' : 'BOSS TIME!', '#f278ab', 30)
       syncHud()
     }
 
-    /* â•â•â•â•â•â•â•â• THE HEARTBEAT: runs ~60 times per second â•â•â•â•â•â•â•â• */
+    /* ════════ THE HEARTBEAT: runs ~60 times per second ════════ */
     const update = (dt: number) => {
       g.time += dt
-      // ðŸŒ Slow Motion: enemy-time crawls at half speed while the glow is on!
+      // 🐌 Slow Motion: enemy-time crawls at half speed while the glow is on!
       g.et += dt * (g.active?.type === 'slow' ? 0.5 : 1)
       // pal mood timers tick even behind menus (so the cheer keeps dancing!)
       if (g.player.surprised > 0) g.player.surprised -= dt
       if (g.player.cheer > 0) g.player.cheer -= dt
       g.player.blink -= dt
       if (g.player.blink < -0.15) g.player.blink = rand(2, 4.5)
-      // clouds drift in every state (even behind the menus â€” so cozy)
+      // clouds drift in every state (even behind the menus — so cozy)
       for (const c of g.clouds) {
         c.x -= c.v * dt
         if (c.x < -120) {
@@ -3386,7 +3386,7 @@ export default function Home() {
       updateParticles(g, g.state === 'paused' ? 0 : dt)
       if (g.state !== 'playing') return
 
-      /* âš¡ FRENZY BUBBLE RUSH DURATION & RAINBOW TRAIL */
+      /* ⚡ FRENZY BUBBLE RUSH DURATION & RAINBOW TRAIL */
       if (g.frenzyActive) {
         g.frenzyTimer -= dt
         g.frenzyMeter = Math.max(0, (g.frenzyTimer / 6) * 100)
@@ -3419,14 +3419,14 @@ export default function Home() {
         }
       }
 
-      // âš¡ Adrenaline screen shake & dash timer decay
+      // ⚡ Adrenaline screen shake & dash timer decay
       if (g.shake > 0) g.shake = Math.max(0, g.shake - dt * 32)
       if (g.dashCooldown > 0) g.dashCooldown = Math.max(0, g.dashCooldown - dt)
       if (g.dashInvuln > 0) g.dashInvuln = Math.max(0, g.dashInvuln - dt)
       if (g.laserTimer > 0) g.laserTimer = Math.max(0, g.laserTimer - dt)
       if (g.tsunamiActive > 0) g.tsunamiActive = Math.max(0, g.tsunamiActive - dt)
 
-      // â±ï¸ Time-Attack Rush Multiplier decay
+      // ⏱️ Time-Attack Rush Multiplier decay
       if (g.decayTimer > 0) {
         g.decayTimer -= dt
         if (g.decayTimer <= 0) {
@@ -3436,7 +3436,7 @@ export default function Home() {
         g.decayMultiplier = Math.max(1.0, g.decayMultiplier - dt * 0.75)
       }
 
-      // ðŸš¨ Climax music tempo escalation (boss low HP or 1 heart or frenzy)
+      // 🚨 Climax music tempo escalation (boss low HP or 1 heart or frenzy)
       const bossEnemy = g.monsters.find((m) => m.boss >= 0)
       const bossCritical = bossEnemy && bossEnemy.hp / bossEnemy.maxHp <= 0.35
       const dangerHearts = g.hearts === 1
@@ -3444,11 +3444,11 @@ export default function Home() {
 
       showNextIntro() // any "Meet a new friend!" pop-ups waiting their turn?
 
-      /* â”€â”€ player movement & grown-ups fixed turret aiming â”€â”€ */
+      /* ── player movement & grown-ups fixed turret aiming ── */
       const p = g.player
       if (p.aimAngle === undefined) p.aimAngle = 0
 
-      // ðŸš€ Standard responsive movement for all modes (arrows completely removed)
+      // 🚀 Standard responsive movement for all modes (arrows completely removed)
       let vx = 0
       const speedBonus = (g.mode === 'endless' && g.perks?.includes('recoil')) ? 1.22 : (g.mode === 'adults' ? 1.15 : 1)
       if (keys.left) vx -= PLAYER.speed * speedBonus
@@ -3462,7 +3462,7 @@ export default function Home() {
       p.cool -= dt
       if (keys.shoot) shootNow()
 
-      /* â”€â”€ spawning: slow at first, gently speeding up â”€â”€ */
+      /* ── spawning: slow at first, gently speeding up ── */
       const palY = g.h - 96
       const endlessWaveNum = g.endlessWave || 1
       const L: LevelConfig = g.mode === 'endless'
@@ -3485,23 +3485,23 @@ export default function Home() {
       const goal = goalOf(g)
       const progress = Math.min(1, g.popped / goal)
       g.spawnT -= dt
-      // once the goal is reached the boss arrives â€” regular friends take a break
+      // once the goal is reached the boss arrives — regular friends take a break
       if (g.spawnT <= 0 && g.monsters.length < L.maxOnScreen && g.popped < goal) {
         spawnMonster(L)
         const gap = lerp(L.spawnEvery, L.spawnEveryMin, progress) * (g.turbo ? 0.12 : 1) * rand(0.75, 1.25)
         g.spawnT = gap
       }
 
-      // âš¡ Endless Mode: Check wave completion on non-boss waves
+      // ⚡ Endless Mode: Check wave completion on non-boss waves
       if (g.mode === 'endless' && ((g.endlessWave || 1) % 5 !== 0) && g.popped >= goal && g.monsters.length === 0) {
         triggerPerkDraft()
         return
       }
 
-      /* â”€â”€ ðŸŽ gift power-ups drift down every little while â”€â”€
+      /* ── 🎁 gift power-ups drift down every little while ──
          Level 1 gets them MORE often, so little kids feel helped! */
       g.puSpawnT -= dt
-      // ðŸ§’ Kids Mode Dynamic Pity Spawner: drops assistance if hearts <= 2
+      // 🧒 Kids Mode Dynamic Pity Spawner: drops assistance if hearts <= 2
       const pityTrigger = g.mode === 'kids' && g.hearts <= 2 && g.powerups.length === 0
       if ((g.puSpawnT <= 0 || pityTrigger) && g.powerups.length < 2) {
         spawnPowerUp()
@@ -3509,8 +3509,8 @@ export default function Home() {
         g.puSpawnT = rand(range[0], range[1]) * (g.turbo ? 0.25 : 1)
       }
 
-      /* â”€â”€ enemy friends floating down â€” each with their own silly move! â”€â”€
-         ðŸŒ during Slow Motion everything in here runs at HALF speed! */
+      /* ── enemy friends floating down — each with their own silly move! ──
+         🐌 during Slow Motion everything in here runs at HALF speed! */
       const slowF = g.active?.type === 'slow' ? 0.5 : 1
       const fall = lerp(L.fallSpeed, L.fallSpeedMax, progress)
       for (let i = g.monsters.length - 1; i >= 0; i--) {
@@ -3520,8 +3520,8 @@ export default function Home() {
         if (m.blink < -0.15) m.blink = rand(2, 4)
         if (m.hitFlash > 0) m.hitFlash -= dt
 
-        /* ðŸ‘‘ bosses glide side to side near the top & can NEVER reach the
-           ground â€” so they can never scare you. Just boop their stars away! */
+        /* 👑 bosses glide side to side near the top & can NEVER reach the
+           ground — so they can never scare you. Just boop their stars away! */
         if (m.boss >= 0) {
           if (m.koTimer !== undefined && m.koTimer > 0) {
             m.koTimer -= dt
@@ -3670,7 +3670,7 @@ export default function Home() {
             break
         }
 
-        // âš¡ Near-miss check for aggressive diving enemies
+        // ⚡ Near-miss check for aggressive diving enemies
         if (m.move === 'dive' && !m.nearMissed && m.y > palY - 80 && m.y < palY + 20) {
           const mdx = p.x - m.x
           const mdy = palY - 14 - m.y
@@ -3682,7 +3682,7 @@ export default function Home() {
             g.frenzyMeter = Math.min(100, g.frenzyMeter + 20)
             audio.nearMiss()
             haptics.nearMiss()
-            addText(g, p.x, palY - 45, 'âš¡ DIVE DODGE! +20% RUSH', '#f59e0b', 20)
+            addText(g, p.x, palY - 45, '⚡ DIVE DODGE! +20% RUSH', '#f59e0b', 20)
 
             if (g.mode === 'endless' && g.perks?.includes('grazing')) {
               for (let sIdx = g.enemyStars.length - 1; sIdx >= 0; sIdx--) {
@@ -3693,7 +3693,7 @@ export default function Home() {
                   g.enemyStars.splice(sIdx, 1)
                 }
               }
-              addText(g, p.x, palY - 68, 'âš¡ EMP SHOCKWAVE!', '#38bdf8', 20)
+              addText(g, p.x, palY - 68, '⚡ EMP SHOCKWAVE!', '#38bdf8', 20)
             }
           }
         }
@@ -3701,7 +3701,7 @@ export default function Home() {
         if (m.y - m.r > g.h - 14) {
           g.monsters.splice(i, 1)
           if (g.shield) {
-            // ðŸ«§ the Bubble Shield pops with a happy sound & saves the heart!
+            // 🫧 the Bubble Shield pops with a happy sound & saves the heart!
             g.shield = false
             audio.shieldPop()
             haptics.hurt()
@@ -3723,7 +3723,7 @@ export default function Home() {
         }
       }
 
-      /* ðŸŒŸ ENEMY STAR ATTACKS: Controlled, capped & smooth */
+      /* 🌟 ENEMY STAR ATTACKS: Controlled, capped & smooth */
       const hasBoss = g.monsters.some((m) => m.boss >= 0)
       const maxStarsAllowed = hasBoss ? 6 : (g.mode === 'kids' ? 2 : 4)
       if (g.enemyStars.length < maxStarsAllowed) {
@@ -3774,7 +3774,7 @@ export default function Home() {
         }
       }
 
-      /* ðŸ‘» GHOST RIVAL ASYNCHRONOUS RACER SIMULATION */
+      /* 👻 GHOST RIVAL ASYNCHRONOUS RACER SIMULATION */
       if (g.ghostRival && g.ghostRival.active && g.state === 'playing') {
         const gr = g.ghostRival
         gr.wob += dt * 3
@@ -3820,12 +3820,12 @@ export default function Home() {
           haptics.celebrate()
           g.shake = 18
           fireworks(g)
-          addText(g, g.w / 2, g.h * 0.38, 'ðŸ† RIVAL DEFEATED! +100â­', '#ffd93d', 30)
+          addText(g, g.w / 2, g.h * 0.38, '🏆 RIVAL DEFEATED! +100⭐', '#ffd93d', 30)
           addText(g, g.w / 2, g.h * 0.45, `You conquered ${gr.name}!`, '#38bdf8', 22)
         }
       }
 
-      /* ðŸŒŸ ENEMY STARS MOVEMENT & PLAYER DAMAGE */
+      /* 🌟 ENEMY STARS MOVEMENT & PLAYER DAMAGE */
       for (let i = g.enemyStars.length - 1; i >= 0; i--) {
         const es = g.enemyStars[i]
         es.y += es.vy * slowF * dt
@@ -3843,7 +3843,7 @@ export default function Home() {
             g.enemyStars.splice(i, 1)
             audio.nearMiss()
             haptics.nearMiss()
-            addText(g, p.x, palY - 45, 'ðŸ’¨ DODGED!', '#38bdf8', 20)
+            addText(g, p.x, palY - 45, '💨 DODGED!', '#38bdf8', 20)
             continue
           }
           g.enemyStars.splice(i, 1)
@@ -3863,12 +3863,12 @@ export default function Home() {
             setHurtKey((k) => (k + 1) % 1000)
             audio.oops()
             haptics.hurt()
-            addText(g, p.x, g.h - 150, 'Ouch! ðŸ’”', '#f43f5e', 22)
+            addText(g, p.x, g.h - 150, 'Ouch! 💔', '#f43f5e', 22)
             if (g.hearts <= 0) {
               if (g.mode === 'kids') {
                 g.hearts = MODES.kids.hearts
                 audio.giantPop()
-                addText(g, g.w / 2, g.h * 0.5, 'ðŸ«§ BUBBLE RESCUE! ðŸŒŸ', '#ffd93d', 26)
+                addText(g, g.w / 2, g.h * 0.5, '🫧 BUBBLE RESCUE! 🌟', '#ffd93d', 26)
               } else {
                 if (g.mode === 'endless') {
                   try {
@@ -3887,7 +3887,7 @@ export default function Home() {
           continue
         }
 
-        // âš¡ Near-Miss Danger Zone & Slow-Mo Bullet Time
+        // ⚡ Near-Miss Danger Zone & Slow-Mo Bullet Time
         if (!es.nearMissed && distSq >= 36 * 36 && distSq < 72 * 72 && !g.dashInvuln) {
           es.nearMissed = true
           g.bulletTime = (g.mode === 'endless' && g.perks?.includes('matrix')) ? 0.75 : 0.35
@@ -3895,7 +3895,7 @@ export default function Home() {
           g.frenzyMeter = Math.min(100, g.frenzyMeter + 20)
           audio.nearMiss()
           haptics.nearMiss()
-          addText(g, p.x, palY - 45, 'âš¡ NEAR MISS! +20% RUSH', '#f59e0b', 20)
+          addText(g, p.x, palY - 45, '⚡ NEAR MISS! +20% RUSH', '#f59e0b', 20)
 
           if (g.mode === 'endless' && g.perks?.includes('grazing')) {
             for (let sIdx = g.enemyStars.length - 1; sIdx >= 0; sIdx--) {
@@ -3906,7 +3906,7 @@ export default function Home() {
                 g.enemyStars.splice(sIdx, 1)
               }
             }
-            addText(g, p.x, palY - 68, 'âš¡ EMP SHOCKWAVE!', '#38bdf8', 20)
+            addText(g, p.x, palY - 68, '⚡ EMP SHOCKWAVE!', '#38bdf8', 20)
           }
           for (let k = 0; k < 5; k++) {
             g.parts.push({
@@ -3931,13 +3931,13 @@ export default function Home() {
         }
       }
 
-      /* â”€â”€ bubbles flying up & popping monsters â”€â”€ */
+      /* ── bubbles flying up & popping monsters ── */
       for (let i = g.shots.length - 1; i >= 0; i--) {
         const s = g.shots[i]
         s.y += s.vy * dt
         s.x += (s.vx ?? 0) * dt
 
-        // ðŸ¤– Zippy Wall Bounce: reflects off left and right canvas edges
+        // 🤖 Zippy Wall Bounce: reflects off left and right canvas edges
         if (s.bounces && s.bounces > 0) {
           if (s.x < s.r && (s.vx ?? 0) < 0) {
             s.x = s.r
@@ -3958,7 +3958,7 @@ export default function Home() {
           }
         }
 
-        // ðŸŒŸ Record shot trail points
+        // 🌟 Record shot trail points
         if (!s.trail) s.trail = []
         s.trail.unshift({ x: s.x, y: s.y, alpha: 1.0 })
         if (s.trail.length > 8) s.trail.pop()
@@ -3987,7 +3987,7 @@ export default function Home() {
           g.parts.push({
             x: s.x, y: s.y, vx: rand(-20, 20), vy: rand(10, 40),
             life: 0.4, maxLife: 0.4, color: '#ec4899', size: 14, rot: 0, vr: 0,
-            kind: 'text', text: 'â™ª'
+            kind: 'text', text: '♪'
           })
         } else if (g.vfx === 'galaxy' && Math.random() < 0.3) {
           g.parts.push({
@@ -4000,7 +4000,7 @@ export default function Home() {
         s.wob += dt * 6
         s.x += Math.sin(s.wob) * 9 * dt
 
-        // ðŸ§’ KIDS MODE ASSIST: Soft magnetic homing toward nearest enemy within 180px
+        // 🧒 KIDS MODE ASSIST: Soft magnetic homing toward nearest enemy within 180px
         if (g.mode === 'kids' && !s.giant && g.monsters.length > 0) {
           let nearestM: Monster | null = null
           let minDistSq = 180 * 180
@@ -4025,7 +4025,7 @@ export default function Home() {
           continue
         }
 
-        /* ðŸ’¥ the GIANT POP bubble â€” it bursts when it bumps into anything
+        /* 💥 the GIANT POP bubble — it bursts when it bumps into anything
               (or drifts near the top) and pops EVERY friend on screen! */
         if (s.giant) {
           let bump = s.y < g.h * 0.3
@@ -4046,7 +4046,7 @@ export default function Home() {
           continue
         }
 
-        /* ðŸŽ bubbles can also pop gifts openâ€¦ */
+        /* 🎁 bubbles can also pop gifts open… */
         let got = false
         for (let j = g.powerups.length - 1; j >= 0; j--) {
           const u = g.powerups[j]
@@ -4060,7 +4060,7 @@ export default function Home() {
             break
           }
         }
-        /* â€¦and catch bonus stars! â­ */
+        /* …and catch bonus stars! ⭐ */
         if (!got) {
           for (let j = g.starDrops.length - 1; j >= 0; j--) {
             const st = g.starDrops[j]
@@ -4081,7 +4081,7 @@ export default function Home() {
         }
         for (let j = g.monsters.length - 1; j >= 0; j--) {
           const m = g.monsters[j]
-          // Sneaky Ghosty plays peek-a-boo â€” bubbles fly right through when hidden!
+          // Sneaky Ghosty plays peek-a-boo — bubbles fly right through when hidden!
           if (m.type === 'ghosty' && m.alpha < 0.55) continue
           const dx = s.x - m.x
           const dy = s.y - m.y
@@ -4101,7 +4101,7 @@ export default function Home() {
             m.hp--
             m.hitFlash = 0.25 // squishy boop reaction!
             if (m.boss >= 0) {
-              /* ðŸ‘‘ booping the big boss! */
+              /* 👑 booping the big boss! */
               audio.bossHit()
               haptics.bossHit()
               g.shake = 8
@@ -4110,7 +4110,7 @@ export default function Home() {
               persistStars(g.score)
               g.ultCharge = Math.min(100, (g.ultCharge || 0) + 3)
               addText(g, m.x + rand(-20, 20), m.y - m.r * 0.4, pick(['Boing!', 'Boop!', 'Pop!']), '#f278ab', 20)
-              addText(g, m.x + 28, m.y - m.r * 0.4 - 24, '+1â­', '#e8a800', 14)
+              addText(g, m.x + 28, m.y - m.r * 0.4 - 24, '+1⭐', '#e8a800', 14)
 
               // Check Phase Transition (Phase 1 > 66%, Phase 2 33-66%, Phase 3 < 33%)
               const prevPhase = m.bossPhase ?? 1
@@ -4138,24 +4138,24 @@ export default function Home() {
                   })
                 }
                 if (newPhase === 2) {
-                  addText(g, m.x, m.y - m.r - 26, 'âš¡ PHASE 2: FURY!', '#f59e0b', 26)
+                  addText(g, m.x, m.y - m.r - 26, '⚡ PHASE 2: FURY!', '#f59e0b', 26)
                 } else if (newPhase === 3) {
-                  addText(g, m.x, m.y - m.r - 26, 'ðŸ”¥ FINAL PHASE: OVERDRIVE!', '#ff0055', 28)
+                  addText(g, m.x, m.y - m.r - 26, '🔥 FINAL PHASE: OVERDRIVE!', '#ff0055', 28)
                 }
               }
 
               if (m.hp <= 0 && m.koTimer === undefined) {
-                // ðŸŽ¬ Trigger Cinematic K.O. Finisher Sequence!
+                // 🎬 Trigger Cinematic K.O. Finisher Sequence!
                 m.hp = 0
                 m.koTimer = 1.6 // 1.6s cinematic slow-mo finisher
                 g.bulletTime = 1.6
                 g.shake = 12
                 audio.frenzyStart()
                 haptics.ultimate()
-                addText(g, m.x, m.y - m.r - 30, 'ðŸ‘‘ K.O.!', '#ffd93d', 34)
+                addText(g, m.x, m.y - m.r - 30, '👑 K.O.!', '#ffd93d', 34)
               }
             } else if (m.hp <= 0) {
-              // popped! confetti party! ðŸŽ‰
+              // popped! confetti party! 🎉
               g.monsters.splice(j, 1)
               burst(g, m.x, m.y, m.color) // confetti + sparkles!
               g.popped++
@@ -4164,7 +4164,7 @@ export default function Home() {
               audio.popFor(g.character, g.streak) // your pal's harmonic pentatonic pop!
               haptics.pop()
 
-              // â±ï¸ Adrenaline Decaying Rush Multiplier
+              // ⏱️ Adrenaline Decaying Rush Multiplier
               const maxMul = (g.mode === 'endless' && g.perks?.includes('adrenaline')) ? 5.0 : 3.5
               const dDuration = (g.mode === 'endless' && g.perks?.includes('adrenaline')) ? 3.8 : 2.6
               g.decayTimer = dDuration
@@ -4173,10 +4173,10 @@ export default function Home() {
               if (bonusStars > 0) {
                 g.score += bonusStars
                 persistStars(g.score)
-                addText(g, m.x + 28, m.y - m.r * 0.4 - 24, `+${bonusStars}â­ RUSH!`, '#f59e0b', 15)
+                addText(g, m.x + 28, m.y - m.r * 0.4 - 24, `+${bonusStars}⭐ RUSH!`, '#f59e0b', 15)
               }
 
-              // âš¡ Milestone 2 Endless Rogue-Lite Perk triggers
+              // ⚡ Milestone 2 Endless Rogue-Lite Perk triggers
               if (g.mode === 'endless') {
                 g.endlessPopsInWave = (g.endlessPopsInWave || 0) + 1
                 g.shieldPopsCount = (g.shieldPopsCount || 0) + 1
@@ -4186,7 +4186,7 @@ export default function Home() {
                   if (!g.shield) {
                     g.shield = true
                     audio.powerUp()
-                    addText(g, g.player.x, g.h - 130, 'ðŸ«§ KINETIC WARD READY!', '#38bdf8', 20)
+                    addText(g, g.player.x, g.h - 130, '🫧 KINETIC WARD READY!', '#38bdf8', 20)
                   }
                 }
 
@@ -4195,7 +4195,7 @@ export default function Home() {
                   if (g.hearts < maxH) {
                     g.hearts++
                     audio.powerUp()
-                    addText(g, g.player.x, g.h - 130, 'ðŸ’– HEART SIPHON!', '#f43f5e', 22)
+                    addText(g, g.player.x, g.h - 130, '💖 HEART SIPHON!', '#f43f5e', 22)
                   }
                 }
 
@@ -4206,12 +4206,12 @@ export default function Home() {
                     t.hp--
                     t.hitFlash = 0.35
                     burst(g, t.x, t.y, '#a855f7')
-                    addText(g, t.x, t.y - 12, 'âš¡ CHAIN!', '#c084fc', 16)
+                    addText(g, t.x, t.y - 12, '⚡ CHAIN!', '#c084fc', 16)
                   }
                 }
               }
 
-              // ðŸ¦  Splitting Cluster Enemy (Mitosis Mite)
+              // 🦠 Splitting Cluster Enemy (Mitosis Mite)
               if (m.type === 'mitosis' && m.r > 20) {
                 for (const dir of [-1, 1]) {
                   g.monsters.push({
@@ -4239,13 +4239,13 @@ export default function Home() {
                     targetY: 0,
                   })
                 }
-                addText(g, m.x, m.y - 20, 'ðŸ’¥ SPLIT!', '#a855f7', 18)
+                addText(g, m.x, m.y - 20, '💥 SPLIT!', '#a855f7', 18)
               }
 
-              // âš¡ Increment streak and Frenzy Meter
+              // ⚡ Increment streak and Frenzy Meter
               g.streak++
               if (g.streak % 3 === 0 && g.streak >= 3) {
-                const comboMsg = g.streak >= 9 ? `ðŸ”¥ ${g.streak}x MEGA STREAK! ðŸ”¥` : g.streak >= 6 ? `âš¡ ${g.streak}x SUPER STREAK! âš¡` : `â­ ${g.streak}x COMBO! â­`
+                const comboMsg = g.streak >= 9 ? `🔥 ${g.streak}x MEGA STREAK! 🔥` : g.streak >= 6 ? `⚡ ${g.streak}x SUPER STREAK! ⚡` : `⭐ ${g.streak}x COMBO! ⭐`
                 addText(g, m.x, m.y - 30, comboMsg, '#ffd93d', 19)
               }
 
@@ -4258,22 +4258,22 @@ export default function Home() {
                   g.frenzyTimer = 6.0 // 6 seconds of ecstasy!
                   fireworks(g)
                   audio.frenzyStart()
-                  addText(g, g.w / 2, g.h * 0.42, 'âš¡ BUBBLE RUSH ACTIVATED! âš¡', '#ff007f', 28)
-                  addText(g, g.w / 2, g.h * 0.42 + 32, 'ðŸŒˆ UNLIMITED RAINBOW SHOTS! ðŸŒˆ', '#ffd93d', 20)
+                  addText(g, g.w / 2, g.h * 0.42, '⚡ BUBBLE RUSH ACTIVATED! ⚡', '#ff007f', 28)
+                  addText(g, g.w / 2, g.h * 0.42 + 32, '🌈 UNLIMITED RAINBOW SHOTS! 🌈', '#ffd93d', 20)
                 }
               }
 
-              // ðŸ’¥ Pal Ultimate Gauge Charging
+              // 💥 Pal Ultimate Gauge Charging
               const ultGain = g.mode === 'kids' ? 7.5 : 5.0
               const prevUlt = g.ultCharge || 0
               g.ultCharge = Math.min(100, prevUlt + ultGain)
               if (prevUlt < 100 && g.ultCharge >= 100) {
                 audio.newFriend()
                 g.shake = 8
-                addText(g, g.player.x, g.h - 130, 'ðŸ’¥ ULTIMATE READY! (E)', '#ffd93d', 22)
+                addText(g, g.player.x, g.h - 130, '💥 ULTIMATE READY! (E)', '#ffd93d', 22)
               }
               syncHud()
-              // sometimes a happy little bonus star tumbles out! â­
+              // sometimes a happy little bonus star tumbles out! ⭐
               if (Math.random() < PU.starChance) {
                 g.starDrops.push({ x: m.x, y: m.y, vx: rand(-50, 50), vy: -90, rot: rand(0, 6), vr: rand(-5, 5), alpha: 1 })
               }
@@ -4290,7 +4290,7 @@ export default function Home() {
                 if (g.popped >= goal && !g.bossSpawned) spawnBoss()
               }
             } else {
-              // "tee-hee!" â€” Sleepy Cloud giggles & turns lighter after boop one
+              // "tee-hee!" — Sleepy Cloud giggles & turns lighter after boop one
               audio.giggle()
               addText(g, m.x, m.y - m.r - 8, 'Tee-hee!', '#5f7d9c', 18)
             }
@@ -4300,7 +4300,7 @@ export default function Home() {
         if (g.state !== 'playing') return
       }
 
-      /* â”€â”€ â³ the timed power-up counts down â”€â”€ */
+      /* ── ⏳ the timed power-up counts down ── */
       if (g.active) {
         g.active.t -= dt
         if (g.active.t <= 0) {
@@ -4318,13 +4318,13 @@ export default function Home() {
         }
       }
 
-      /* â”€â”€ ðŸŽâ­ gifts & bonus stars drift down â€” catch them! â”€â”€ */
+      /* ── 🎁⭐ gifts & bonus stars drift down — catch them! ── */
       const magnet = g.active?.type === 'magnet' || (g.mode === 'endless' && g.perks?.includes('magnet'))
       // palY defined above for enemy stars and powerups
       for (let i = g.powerups.length - 1; i >= 0; i--) {
         const u = g.powerups[i]
         if (magnet) {
-          // â­ Star Magnet: gifts fly to you like happy little homing birds!
+          // ⭐ Star Magnet: gifts fly to you like happy little homing birds!
           const dx = p.x - u.x
           const dy = palY - 20 - u.y
           const d = Math.hypot(dx, dy) || 1
@@ -4334,7 +4334,7 @@ export default function Home() {
           u.y += u.vy * dt
           u.x = u.baseX + Math.sin(g.time * 1.4 + u.phase) * 16
         }
-        // touched by your pal? collect! (bubbles can pop gifts too â€” see above!)
+        // touched by your pal? collect! (bubbles can pop gifts too — see above!)
         const dxp = p.x - u.x
         const dyp = palY - 10 - u.y
         if (dxp * dxp + dyp * dyp < 58 * 58) {
@@ -4342,7 +4342,7 @@ export default function Home() {
           collectPowerUp(u.type, u.x, u.y)
           continue
         }
-        // missed? gifts fade away gently at the bottom â€” no penalty, ever ðŸ’›
+        // missed? gifts fade away gently at the bottom — no penalty, ever 💛
         if (u.y > g.h - 46) {
           u.alpha -= dt * 1.6
           if (u.alpha <= 0) g.powerups.splice(i, 1)
@@ -4377,7 +4377,7 @@ export default function Home() {
       syncHud()
     }
 
-    /* â”€â”€ keyboard controls â”€â”€ */
+    /* ── keyboard controls ── */
     let lastLeftTap = 0
     let lastRightTap = 0
     const gameKeys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'Spacebar', 'Shift']
@@ -4455,8 +4455,8 @@ export default function Home() {
     window.addEventListener('keyup', onKeyUp)
     window.addEventListener('blur', onBlur)
 
-    /* â”€â”€ touch & mouse controls (pointer events cover both) â”€â”€
-       drag = move the rocket Â· quick tap = shoot ðŸ«§                */
+    /* ── touch & mouse controls (pointer events cover both) ──
+       drag = move the rocket · quick tap = shoot 🫧                */
     const rectPos = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect()
       return { x: e.clientX - rect.left, y: e.clientY - rect.top }
@@ -4689,14 +4689,14 @@ export default function Home() {
 
     controlsRef.current = { startGame, startLevel, openLevelSelect, openBazaar, closeBazaar, buyBooster, toggleCosmetic, pullGachapon, toggleVFX, buySecretPal, showModes, pickMode, backToModes, selectCharacter, next, togglePause, resumeGame, restartLevel, toggleMute, toMenu, bye, triggerDash, triggerUltimate, selectPerk, applyRecoveredSave }
 
-    /* â”€â”€ go! â”€â”€ */
+    /* ── go! ── */
     let raf = 0
     let last = performance.now()
     const loop = (now: number) => {
       const rawDt = (now - last) / 1000
       last = now
 
-      // â±ï¸ Hit-stop tactile micro freeze
+      // ⏱️ Hit-stop tactile micro freeze
       if (g.hitStop > 0) {
         g.hitStop = Math.max(0, g.hitStop - rawDt)
         render(ctx, g)
@@ -4780,7 +4780,7 @@ export default function Home() {
         }
       `}</style>
 
-      {/* â•â•â•â•â•â•â•â• THE GAME WORLD â•â•â•â•â•â•â•â• */}
+      {/* ════════ THE GAME WORLD ════════ */}
       <div
         ref={wrapRef}
         className="relative min-h-0 flex-1 select-none overflow-hidden"
@@ -4788,7 +4788,7 @@ export default function Home() {
       >
         <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" aria-label="Bubble Pop Adventure game" role="img" />
 
-        {/* â”€â”€ HUD: pal face + hearts, shield badge & power-up ring (top-left) â”€â”€ */}
+        {/* ── HUD: pal face + hearts, shield badge & power-up ring (top-left) ── */}
         <div className="pointer-events-none absolute left-3 top-3 z-30 flex flex-row flex-wrap items-center gap-1.5 sm:flex-col sm:items-start sm:gap-2">
           <div key={hurtKey} className={`flex items-center gap-1 rounded-full bg-white/85 py-1.5 pl-2 pr-3 shadow-md sm:gap-1.5 sm:py-2 sm:pl-3 sm:pr-4 ${hud.hearts < hud.maxHearts ? 'heart-shake' : ''}`}>
             <CharacterPortrait id={hud.character} size={30} />
@@ -4802,16 +4802,16 @@ export default function Home() {
             <span className="sr-only">{hud.hearts} of {getModeConfig(hud.mode).hearts} hearts left</span>
           </div>
 
-          {/* ðŸ«§ the Bubble Shield is ready â€” it will block one hit! */}
+          {/* 🫧 the Bubble Shield is ready — it will block one hit! */}
           {hud.shield && (
             <div className="flex items-center gap-1.5 rounded-full bg-white/85 px-2.5 py-1 shadow-md sm:py-1.5 sm:pl-3 sm:pr-4">
-              <span className="text-lg sm:text-xl" aria-hidden>ðŸ«§</span>
+              <span className="text-lg sm:text-xl" aria-hidden>🫧</span>
               <span className="hidden text-xs font-extrabold text-sky-600 sm:inline">shield ready!</span>
               <span className="sr-only">Bubble shield will block one hit</span>
             </div>
           )}
 
-          {/* â³ countdown ring for the timed power-up that is running */}
+          {/* ⏳ countdown ring for the timed power-up that is running */}
           {powerCfg && (
             <div
               key={`${hud.powerType}-${hud.powerStamp}`}
@@ -4839,13 +4839,13 @@ export default function Home() {
           )}
         </div>
 
-        {/* â”€â”€ HUD: level & progress (top-center; below top row on phones) â”€â”€ */}
+        {/* ── HUD: level & progress (top-center; below top row on phones) ── */}
         <div className="pointer-events-none absolute left-1/2 top-[104px] z-10 w-44 -translate-x-1/2 rounded-2xl bg-white/85 px-3 py-1.5 text-center shadow-md sm:top-3 sm:w-48 sm:px-4 sm:py-2">
           <div className="text-sm font-extrabold text-amber-600 sm:text-base">
-            {hud.mode === 'endless' ? `ðŸŒŠ WAVE ${hud.endlessWave}` : (getModeConfig(hud.mode).levels[hud.level]?.name || `Level ${hud.level + 1}`)}
+            {hud.mode === 'endless' ? `🌊 WAVE ${hud.endlessWave}` : (getModeConfig(hud.mode).levels[hud.level]?.name || `Level ${hud.level + 1}`)}
           </div>
           <div className="text-[10px] font-bold text-amber-500">
-            {hud.mode === 'endless' ? `Endless Overdrive Â· ${hud.perks.length} Perks` : `World ${Math.floor(hud.level / 10) + 1} of 12`}
+            {hud.mode === 'endless' ? `Endless Overdrive · ${hud.perks.length} Perks` : `World ${Math.floor(hud.level / 10) + 1} of 12`}
           </div>
           <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-amber-100">
             <div
@@ -4855,7 +4855,7 @@ export default function Home() {
           </div>
           {hud.bossActive ? (
             <div className="mt-0.5 text-xs font-extrabold text-pink-500">
-              {hud.mode === 'endless' ? 'âš¡ ELITE BOSS BATTLE!' : 'â­ boss time!'}
+              {hud.mode === 'endless' ? '⚡ ELITE BOSS BATTLE!' : '⭐ boss time!'}
             </div>
           ) : (
             <div className="mt-0.5 text-xs font-bold text-gray-500">
@@ -4863,11 +4863,11 @@ export default function Home() {
             </div>
           )}
 
-          {/* âš¡ FRENZY / BUBBLE RUSH METER */}
+          {/* ⚡ FRENZY / BUBBLE RUSH METER */}
           <div className="mt-2 flex flex-col items-center pt-1 border-t border-amber-100">
             <div className="flex items-center justify-between w-full px-0.5 text-[10px] font-black">
               <span className={hud.frenzyActive ? 'text-rose-600 frenzy-active-badge' : 'text-amber-600'}>
-                {hud.frenzyActive ? 'âš¡ BUBBLE RUSH!' : 'âš¡ FRENZY'}
+                {hud.frenzyActive ? '⚡ BUBBLE RUSH!' : '⚡ FRENZY'}
               </span>
               <span className={hud.frenzyActive ? 'text-rose-600 font-extrabold' : 'text-amber-500'}>
                 {hud.frenzyActive ? 'MAX!' : `${hud.frenzyMeter}%`}
@@ -4885,12 +4885,12 @@ export default function Home() {
             </div>
             {hud.streak >= 3 && !hud.frenzyActive && (
               <span className="mt-0.5 text-[9px] font-black text-rose-500 animate-pulse">
-                {hud.streak}x Combo Streak! ðŸ”¥
+                {hud.streak}x Combo Streak! 🔥
               </span>
             )}
             {hud.decayMultiplier > 1.0 && (
               <div className="mt-1 flex items-center justify-between w-full px-0.5 text-[9px] font-black text-amber-600">
-                <span className="animate-pulse">ðŸ”¥ {hud.decayMultiplier.toFixed(1)}x RUSH</span>
+                <span className="animate-pulse">🔥 {hud.decayMultiplier.toFixed(1)}x RUSH</span>
                 <span className="text-amber-500 font-bold">{hud.decayTimer.toFixed(1)}s</span>
               </div>
             )}
@@ -4920,14 +4920,14 @@ export default function Home() {
                     : 'bg-cyan-50 text-cyan-800 ring-1 ring-cyan-300 animate-pulse'
                 }`}
               >
-                <span>{hud.ghostRival.defeated ? 'ðŸ† RIVAL DEFEATED!' : `ðŸ‘» ${hud.ghostRival.name}`}</span>
-                <span>{hud.ghostRival.score}â­</span>
+                <span>{hud.ghostRival.defeated ? '🏆 RIVAL DEFEATED!' : `👻 ${hud.ghostRival.name}`}</span>
+                <span>{hud.ghostRival.score}⭐</span>
               </div>
             )}
           </div>
         </div>
 
-        {/* â”€â”€ HUD: score + mute + pause buttons (top-right, always tappable) â”€â”€ */}
+        {/* ── HUD: score + mute + pause buttons (top-right, always tappable) ── */}
         <div className="absolute right-3 top-3 z-30 flex flex-col items-end gap-1.5 sm:gap-2">
           <div className="pointer-events-none flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1.5 shadow-md sm:px-4 sm:py-2">
             <Star aria-hidden className="h-5 w-5 fill-amber-400 text-amber-400 sm:h-6 sm:w-6" />
@@ -4984,12 +4984,12 @@ export default function Home() {
           </div>
         </div>
 
-        {/* ðŸ‘‹ "MEET A NEW FRIEND!" pop-up (also for the big bosses ðŸ‘‘) */}
+        {/* 👋 "MEET A NEW FRIEND!" pop-up (also for the big bosses 👑) */}
         {friend && (
           <div className="pointer-events-none absolute left-1/2 top-[210px] z-30 w-[86%] max-w-xs -translate-x-1/2 sm:top-[116px]">
             <div className="pop-in rounded-3xl border-4 border-amber-200 bg-white/95 px-4 py-3 text-center shadow-xl">
               <div className="text-[11px] font-extrabold uppercase tracking-wide text-amber-500">
-                {friend.boss ? 'ðŸ‘‘ Here comes a BIG friend!' : friend.power ? 'ðŸŽ POWER-UP GET!' : 'âœ¨ Meet a new friend!'}
+                {friend.boss ? '👑 Here comes a BIG friend!' : friend.power ? '🎁 POWER-UP GET!' : '✨ Meet a new friend!'}
               </div>
               <div className="mt-1 flex items-center justify-center gap-2">
                 <span className={`${friend.boss ? 'wiggle' : 'floaty'} text-3xl`} aria-hidden>
@@ -5004,10 +5004,10 @@ export default function Home() {
 
         {/* tiny desktop hint */}
         <div className="pointer-events-none absolute bottom-2 left-24 z-10 hidden text-xs font-bold text-slate-600/70 sm:block">
-          â† â†’ move Â· space = pop Â· shift = dash Â· E = ultimate ðŸ’¥
+          ← → move · space = pop · shift = dash · E = ultimate 💥
         </div>
 
-        {/* ðŸ’¥ PAL OVERDRIVE ULTIMATE BUTTON */}
+        {/* 💥 PAL OVERDRIVE ULTIMATE BUTTON */}
         {ui === 'playing' && (
           <button
             onClick={(e) => {
@@ -5020,11 +5020,11 @@ export default function Home() {
                 ? 'bg-gradient-to-r from-amber-400 via-rose-500 to-purple-600 text-white ring-4 ring-amber-300 animate-pulse hover:brightness-110 shadow-amber-400/50 cursor-pointer'
                 : 'bg-slate-800/80 text-slate-300 ring-2 ring-slate-600 cursor-not-allowed opacity-80'
             }`}
-            title={`${CHARACTERS[hud.character].ultName} (${CHARACTERS[hud.character].ultDesc}) â€” Key: E`}
+            title={`${CHARACTERS[hud.character].ultName} (${CHARACTERS[hud.character].ultDesc}) — Key: E`}
             aria-label={`${CHARACTERS[hud.character].ultName} Super Move`}
           >
             <span className="text-xl sm:text-2xl drop-shadow" aria-hidden>
-              {hud.ultCharge >= 100 ? 'ðŸ’¥' : CHARACTERS[hud.character].emoji}
+              {hud.ultCharge >= 100 ? '💥' : CHARACTERS[hud.character].emoji}
             </span>
             <span className="text-[10px] sm:text-[11px] font-black leading-none drop-shadow">
               {hud.ultCharge >= 100 ? 'READY!' : `${hud.ultCharge}%`}
@@ -5033,7 +5033,7 @@ export default function Home() {
           </button>
         )}
 
-        {/* âš¡ Mobile & Desktop Phase Dash Button */}
+        {/* ⚡ Mobile & Desktop Phase Dash Button */}
         {ui === 'playing' && (
           <button
             onClick={(e) => {
@@ -5049,7 +5049,7 @@ export default function Home() {
             title="Phase Dash (Shift / Double-Tap)"
             aria-label="Phase Dash"
           >
-            <span className="text-xl sm:text-2xl leading-none">âš¡</span>
+            <span className="text-xl sm:text-2xl leading-none">⚡</span>
             <span className="text-[10px] font-black uppercase leading-none mt-0.5">
               {hud.dashCooldown > 0 ? `${hud.dashCooldown.toFixed(1)}s` : 'Dash'}
             </span>
@@ -5057,7 +5057,7 @@ export default function Home() {
         )}
 
                 
-        {/* â•â•â•â•â•â•â•â• OVERLAY: â­ STAR BAZAAR & TOY SHOP â•â•â•â•â•â•â•â• */}
+        {/* ════════ OVERLAY: ⭐ STAR BAZAAR & TOY SHOP ════════ */}
         {ui === 'bazaar' && (
           <BazaarModal
             saveData={saveData}
@@ -5072,14 +5072,14 @@ export default function Home() {
           />
         )}
 
-{/* â•â•â•â•â•â•â•â• OVERLAY: GAME PAUSED â•â•â•â•â•â•â•â• */}
+{/* ════════ OVERLAY: GAME PAUSED ════════ */}
         {ui === 'paused' && (
           <div role="dialog" aria-modal="true" aria-label="Game Paused" className="absolute inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/40 p-4 backdrop-blur-sm">
             <div className="pop-in my-auto w-full max-w-sm rounded-3xl border-4 border-amber-300 bg-white p-6 text-center shadow-2xl sm:p-7">
-              <div className="floaty text-5xl" aria-hidden>â¸ï¸</div>
+              <div className="floaty text-5xl" aria-hidden>⏸️</div>
               <h2 className="mt-2 text-2xl font-black text-amber-600 sm:text-3xl">Game Paused</h2>
               <p className="mt-1 text-sm font-bold text-gray-500">
-                {getModeConfig(hud.mode).levels[hud.level]?.name || `Level ${hud.level + 1}`} Â· World {Math.floor(hud.level / 10) + 1}
+                {getModeConfig(hud.mode).levels[hud.level]?.name || `Level ${hud.level + 1}`} · World {Math.floor(hud.level / 10) + 1}
               </p>
 
               {/* Status summary */}
@@ -5124,7 +5124,7 @@ export default function Home() {
                   }}
                   className="flex h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-pink-200 bg-pink-50 text-sm font-black text-pink-700 shadow-sm transition hover:bg-pink-100 active:scale-95"
                 >
-                  <span>ðŸ—ºï¸ Level Select Map</span>
+                  <span>🗺️ Level Select Map</span>
                 </button>
 
                 <button
@@ -5145,11 +5145,11 @@ export default function Home() {
           </div>
         )}
 
-        {/* â•â•â•â•â•â•â•â• OVERLAY: START MENU â•â•â•â•â•â•â•â• */}
+        {/* ════════ OVERLAY: START MENU ════════ */}
         {ui === 'menu' && (
           <div className="absolute inset-0 z-20 flex items-center justify-center overflow-y-auto bg-white/55 p-4 backdrop-blur-[2px]">
             <div className="pop-in my-auto w-full max-w-md rounded-3xl border-4 border-amber-200 bg-white p-6 text-center shadow-2xl sm:p-8">
-              <div className="floaty text-6xl" aria-hidden>ðŸš€</div>
+              <div className="floaty text-6xl" aria-hidden>🚀</div>
               <h1 className="mt-2 text-3xl font-extrabold text-pink-500 sm:text-4xl">Bubble Pop Adventure!</h1>
               <p className="mt-2 flex items-center justify-center gap-1.5 text-base font-bold text-gray-500">
                 <Sparkles size={18} className="text-amber-400" aria-hidden />
@@ -5158,17 +5158,17 @@ export default function Home() {
               </p>
               <div className="mt-4 grid grid-cols-2 gap-2 text-sm font-bold text-gray-600">
                 <div className="rounded-2xl bg-amber-50 px-2 py-3">
-                  <span className="text-lg" aria-hidden>â¬…ï¸âž¡ï¸</span>
+                  <span className="text-lg" aria-hidden>⬅️➡️</span>
                   <div>move</div>
                 </div>
                 <div className="rounded-2xl bg-pink-50 px-2 py-3">
-                  <span className="text-lg" aria-hidden>ðŸ«§</span>
+                  <span className="text-lg" aria-hidden>🫧</span>
                   <div>space = shoot</div>
                 </div>
               </div>
               <p className="mt-2 text-xs font-bold text-gray-400">On a tablet? Drag to move, tap to pop!</p>
 
-              {/* â”€â”€ RESUME LEVEL / PLAY BUTTONS â”€â”€ */}
+              {/* ── RESUME LEVEL / PLAY BUTTONS ── */}
               <div className="mt-6 flex flex-col gap-2.5">
                 {/* Primary RESUME button if saved level or progress exists */}
                 {hud.level > 0 ? (
@@ -5183,7 +5183,7 @@ export default function Home() {
                     <span className="flex flex-col items-start leading-tight">
                       <span>RESUME LEVEL {hud.level + 1}</span>
                       <span className="text-xs font-semibold text-emerald-100">
-                        {getModeConfig(hud.mode).levels[hud.level]?.name || `World ${Math.floor(hud.level / 10) + 1}`} Â· {hud.mode === 'kids' ? 'Kids' : hud.mode === 'endless' ? 'Endless' : 'Grown-Ups'}
+                        {getModeConfig(hud.mode).levels[hud.level]?.name || `World ${Math.floor(hud.level / 10) + 1}`} · {hud.mode === 'kids' ? 'Kids' : hud.mode === 'endless' ? 'Endless' : 'Grown-Ups'}
                       </span>
                     </span>
                   </button>
@@ -5207,10 +5207,10 @@ export default function Home() {
                   }}
                   className="flex h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-amber-300 bg-amber-50 text-base font-extrabold text-amber-800 shadow-sm transition hover:bg-amber-100 active:scale-95"
                 >
-                  <span className="text-lg" aria-hidden>ðŸ—ºï¸</span>
-                  <span>SELECT LEVEL (1â€“120)</span>
+                  <span className="text-lg" aria-hidden>🗺️</span>
+                  <span>SELECT LEVEL (1–120)</span>
                 </button>
-                {/* ðŸ›ï¸ Star Bazaar Shop Button - appears once player reaches Level 5+ */}
+                {/* 🛍️ Star Bazaar Shop Button - appears once player reaches Level 5+ */}
                 {(() => {
                   const s = saveData || (mounted ? loadLocalSave() : null)
                   const curMode = s?.mode || 'kids'
@@ -5225,9 +5225,9 @@ export default function Home() {
                       }}
                       className="flex h-13 w-full items-center justify-center gap-2 rounded-full border-2 border-amber-300 bg-gradient-to-r from-amber-100 to-amber-200/80 px-4 py-3 text-base font-black text-amber-900 shadow-sm transition hover:from-amber-200 hover:to-amber-300 active:scale-95"
                     >
-                      <span className="text-xl" aria-hidden>â­</span>
+                      <span className="text-xl" aria-hidden>⭐</span>
                       <span>STAR BAZAAR & TOY SHOP</span>
-                      <span className="rounded-full bg-amber-400 px-2 py-0.5 text-xs text-white">âœ¨ SHOP</span>
+                      <span className="rounded-full bg-amber-400 px-2 py-0.5 text-xs text-white">✨ SHOP</span>
                     </button>
                   )
                 })()}
@@ -5242,7 +5242,7 @@ export default function Home() {
                     }}
                     className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-slate-100 text-sm font-bold text-slate-700 transition hover:bg-slate-200 active:scale-95"
                   >
-                    <span>ðŸ§’ / ðŸ§‘â€ðŸš€ Switch Mode or Character</span>
+                    <span>🧒 / 🧑‍🚀 Switch Mode or Character</span>
                   </button>
                 )}
 
@@ -5254,16 +5254,16 @@ export default function Home() {
                   }}
                   className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-amber-200 bg-white text-xs font-extrabold text-amber-700 transition hover:bg-amber-50 active:scale-95"
                 >
-                  <span>ðŸ”‘ Restore Save with Passcode</span>
+                  <span>🔑 Restore Save with Passcode</span>
                 </button>
               </div>
-              <p className="mt-3 text-xs font-bold text-gray-400">12 Magical Worlds Â· 120 Bubbly Levels Â· Auto-Saved ðŸ«§</p>
+              <p className="mt-3 text-xs font-bold text-gray-400">12 Magical Worlds · 120 Bubbly Levels · Auto-Saved 🫧</p>
             </div>
           </div>
         )}
 
         
-        {/* â•â•â•â•â•â•â•â• OVERLAY: 120-LEVEL & 12-WORLD SELECT MAP â•â•â•â•â•â•â•â• */}
+        {/* ════════ OVERLAY: 120-LEVEL & 12-WORLD SELECT MAP ════════ */}
         {ui === 'levelSelect' && (
           <div role="dialog" aria-modal="true" aria-label="World Map and Level Select" className="absolute inset-0 z-20 flex items-center justify-center overflow-y-auto bg-white/60 p-3 backdrop-blur-[2px]">
             <div className="pop-in my-auto flex max-h-[95vh] w-full max-w-lg flex-col rounded-3xl border-4 border-amber-200 bg-white p-4 shadow-2xl sm:p-6">
@@ -5273,12 +5273,12 @@ export default function Home() {
                   onClick={() => controlsRef.current?.toMenu()}
                   className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-slate-200 active:scale-95"
                 >
-                  â† Menu
+                  ← Menu
                 </button>
                 <div className="text-center">
                   <h2 className="text-xl font-extrabold text-pink-500 sm:text-2xl">World Map</h2>
                   <div className="text-xs font-bold text-gray-400">
-                    Mode: <span className="font-extrabold text-amber-600">{hud.mode === 'kids' ? 'Kids ðŸ§’' : hud.mode === 'endless' ? 'Endless âš¡' : 'Grown-Ups ðŸ§‘â€ðŸš€'}</span> Â· â­ {hud.score} stars
+                    Mode: <span className="font-extrabold text-amber-600">{hud.mode === 'kids' ? 'Kids 🧒' : hud.mode === 'endless' ? 'Endless ⚡' : 'Grown-Ups 🧑‍🚀'}</span> · ⭐ {hud.score} stars
                   </div>
                 </div>
                 <button
@@ -5311,7 +5311,7 @@ export default function Home() {
                         aria-label="Previous World"
                         className="flex h-10 w-10 items-center justify-center rounded-full bg-white/80 text-xl font-black text-slate-700 shadow transition hover:bg-white active:scale-90"
                       >
-                        â€¹
+                        ‹
                       </button>
 
                       <div className="flex flex-col items-center text-center">
@@ -5326,7 +5326,7 @@ export default function Home() {
                           {wCfg.subtitle}
                         </span>
                         <span className="mt-1 inline-flex items-center rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-extrabold text-slate-700 shadow-sm">
-                          âœ¨ {wCfg.gimmickName}
+                          ✨ {wCfg.gimmickName}
                         </span>
                       </div>
 
@@ -5335,7 +5335,7 @@ export default function Home() {
                         aria-label="Next World"
                         className="flex h-10 w-10 items-center justify-center rounded-full bg-white/80 text-xl font-black text-slate-700 shadow transition hover:bg-white active:scale-90"
                       >
-                        â€º
+                        ›
                       </button>
                     </div>
 
@@ -5369,12 +5369,12 @@ export default function Home() {
                           >
                             {/* Level Number or Lock Icon */}
                             <span className="text-base font-black text-slate-700">
-                              {isUnlocked ? levelNumber : 'ðŸ”’'}
+                              {isUnlocked ? levelNumber : '🔒'}
                             </span>
 
                             {/* Boss Crown or Target indicator */}
                             {isBoss ? (
-                              <span className="text-xs" title="Boss Level">ðŸ‘‘</span>
+                              <span className="text-xs" title="Boss Level">👑</span>
                             ) : (
                               <span className="text-[10px] font-bold text-slate-400">
                                 {isUnlocked ? (isCurrent ? 'Play' : 'Go') : 'Lock'}
@@ -5391,7 +5391,7 @@ export default function Home() {
                                       s <= earnedStars ? 'text-amber-400' : 'text-gray-300'
                                     }`}
                                   >
-                                    â˜…
+                                    ★
                                   </span>
                                 ))}
                               </div>
@@ -5399,7 +5399,7 @@ export default function Home() {
 
                             {isCurrent && (
                               <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[8px] font-bold text-white shadow">
-                                âœ“
+                                ✓
                               </span>
                             )}
                           </button>
@@ -5443,11 +5443,11 @@ export default function Home() {
           </div>
         )}
 
-        {/* â•â•â•â•â•â•â•â• OVERLAY: WHO'S FLYING TODAY? (only after pressing START) â•â•â•â•â•â•â•â• */}
+        {/* ════════ OVERLAY: WHO'S FLYING TODAY? (only after pressing START) ════════ */}
         {ui === 'modeSelect' && (
           <div role="dialog" aria-modal="true" aria-label="Select Game Mode" className="absolute inset-0 z-20 flex items-center justify-center overflow-y-auto bg-white/55 p-4 backdrop-blur-[2px]">
             <div className="pop-in my-auto w-full max-w-md rounded-3xl border-4 border-pink-200 bg-white p-6 text-center shadow-2xl sm:p-8">
-              <div className="floaty text-6xl" aria-hidden>ðŸš€</div>
+              <div className="floaty text-6xl" aria-hidden>🚀</div>
               <h2 className="mt-2 text-3xl font-extrabold text-pink-500 sm:text-4xl">Who&rsquo;s flying today?</h2>
               <p className="mt-1 text-base font-bold text-gray-500">Pick your adventure and go!</p>
               <button
@@ -5457,13 +5457,13 @@ export default function Home() {
                 }}
                 className="relative mt-5 flex h-16 w-full items-center justify-center gap-3 rounded-full bg-emerald-400 text-xl font-extrabold text-white shadow-lg shadow-emerald-200 transition hover:bg-emerald-500 active:scale-95"
               >
-                <span className="text-3xl" aria-hidden>ðŸ§’</span>
+                <span className="text-3xl" aria-hidden>🧒</span>
                 <span className="flex flex-col items-start leading-tight">
                   <span>{MODES.kids.label}</span>
                   <span className="text-[11px] font-bold text-white/90">{MODES.kids.blurb}</span>
                 </span>
                 {lastMode === 'kids' && (
-                  <span className="absolute -top-2 right-3 rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-emerald-500 shadow" aria-hidden>â­ last time</span>
+                  <span className="absolute -top-2 right-3 rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-emerald-500 shadow" aria-hidden>⭐ last time</span>
                 )}
               </button>
               <button
@@ -5473,13 +5473,13 @@ export default function Home() {
                 }}
                 className="relative mt-2 flex h-16 w-full items-center justify-center gap-3 rounded-full bg-pink-400 text-xl font-extrabold text-white shadow-lg shadow-pink-200 transition hover:bg-pink-500 active:scale-95"
               >
-                <span className="text-3xl" aria-hidden>ðŸ§‘â€ðŸš€</span>
+                <span className="text-3xl" aria-hidden>🧑‍🚀</span>
                 <span className="flex flex-col items-start leading-tight">
                   <span>{MODES.adults.label}</span>
                   <span className="text-[11px] font-bold text-white/90">{MODES.adults.blurb}</span>
                 </span>
                 {lastMode === 'adults' && (
-                  <span className="absolute -top-2 right-3 rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-pink-500 shadow" aria-hidden>â­ last time</span>
+                  <span className="absolute -top-2 right-3 rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-pink-500 shadow" aria-hidden>⭐ last time</span>
                 )}
               </button>
               <button
@@ -5489,7 +5489,7 @@ export default function Home() {
                 }}
                 className="relative mt-2 flex h-16 w-full items-center justify-center gap-3 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 text-xl font-extrabold text-white shadow-lg shadow-indigo-300 transition hover:from-violet-500 hover:to-indigo-500 active:scale-95 border-2 border-indigo-200"
               >
-                <span className="text-3xl" aria-hidden>âš¡</span>
+                <span className="text-3xl" aria-hidden>⚡</span>
                 <span className="flex flex-col items-start leading-tight">
                   <span className="flex items-center gap-2">
                     {MODES.endless.label}
@@ -5498,7 +5498,7 @@ export default function Home() {
                   <span className="text-[11px] font-bold text-indigo-100">{MODES.endless.blurb}</span>
                 </span>
                 {lastMode === 'endless' && (
-                  <span className="absolute -top-2 right-3 rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-indigo-600 shadow" aria-hidden>â­ last time</span>
+                  <span className="absolute -top-2 right-3 rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-indigo-600 shadow" aria-hidden>⭐ last time</span>
                 )}
               </button>
 
@@ -5515,15 +5515,15 @@ export default function Home() {
           </div>
         )}
 
-        {/* â•â•â•â•â•â•â•â• OVERLAY: PICK YOUR PAL! (after choosing a mode) â•â•â•â•â•â•â•â• */}
+        {/* ════════ OVERLAY: PICK YOUR PAL! (after choosing a mode) ════════ */}
         {ui === 'charSelect' && (
           <div role="dialog" aria-modal="true" aria-label="Pick Your Pal" className="absolute inset-0 z-20 flex items-center justify-center overflow-y-auto bg-white/55 p-4 backdrop-blur-[2px]">
             <div className="pop-in my-auto w-full max-w-md rounded-3xl border-4 border-amber-200 bg-white p-5 text-center shadow-2xl sm:p-6">
-              <h2 className="text-2xl font-extrabold text-pink-500 sm:text-3xl">Pick your pal! ðŸŽ‰</h2>
+              <h2 className="text-2xl font-extrabold text-pink-500 sm:text-3xl">Pick your pal! 🎉</h2>
               <p className="mt-1 text-sm font-bold text-gray-500">
                 {hud.mode === 'endless'
-                  ? `âš¡ Endless Overdrive Â· Wave 1 Â· Best Wave: ${saveData?.endlessMaxWave || 1} Â· High Score: ${saveData?.endlessHighScore || 0} â­`
-                  : `Level ${hud.level + 1} of 120 Â· â­ ${hud.score} stars collected!`}
+                  ? `⚡ Endless Overdrive · Wave 1 · Best Wave: ${saveData?.endlessMaxWave || 1} · High Score: ${saveData?.endlessHighScore || 0} ⭐`
+                  : `Level ${hud.level + 1} of 120 · ⭐ ${hud.score} stars collected!`}
               </p>
               <div className="mx-auto mt-2 flex items-center justify-center gap-1.5 rounded-full bg-amber-100/80 px-3 py-1 text-xs font-extrabold text-amber-800">
                 <span>Passcode:</span>
@@ -5559,11 +5559,11 @@ export default function Home() {
                       <span className="mt-0.5 text-[11px] font-bold text-gray-400">{c.tagline}</span>
                       {isUnlocked ? (
                         <span className="mt-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[9px] font-black text-indigo-600 ring-1 ring-indigo-200">
-                          âš¡ {c.ultName}
+                          ⚡ {c.ultName}
                         </span>
                       ) : (
                         <span className="mt-1 rounded-full bg-slate-200 px-2 py-0.5 text-[9px] font-black text-slate-600">
-                          ðŸ”’ Lvl {secretDef.reqLevel} Â· {secretDef.cost} â­ in Bazaar
+                          🔒 Lvl {secretDef.reqLevel} · {secretDef.cost} ⭐ in Bazaar
                         </span>
                       )}
                       {sel && (
@@ -5594,9 +5594,9 @@ export default function Home() {
                       }}
                       className="rounded-full py-2 text-sm font-extrabold text-amber-700 underline underline-offset-2 transition hover:text-amber-800"
                     >
-                      ðŸ—ºï¸ Choose Level
+                      🗺️ Choose Level
                     </button>
-                    <span className="text-gray-300">Â·</span>
+                    <span className="text-gray-300">·</span>
                   </>
                 )}
                 <button
@@ -5613,7 +5613,7 @@ export default function Home() {
           </div>
         )}
 
-        {/* â•â•â•â•â•â•â•â• OVERLAY: LEVEL COMPLETE (reward screen) â•â•â•â•â•â•â•â• */}
+        {/* ════════ OVERLAY: LEVEL COMPLETE (reward screen) ════════ */}
         {ui === 'levelClear' && (
           <div role="dialog" aria-modal="true" aria-label="Level Complete" className="absolute inset-0 z-20 flex items-center justify-center overflow-y-auto bg-white/55 p-4 backdrop-blur-[2px]">
             <div className="pop-in my-auto w-full max-w-md rounded-3xl border-4 border-pink-200 bg-white p-6 text-center shadow-2xl sm:p-8">
@@ -5622,7 +5622,7 @@ export default function Home() {
                 {getModeConfig(hud.mode).levels[hud.level]?.name || `Level ${hud.level + 1}`} Complete!
               </h2>
               <p className="mt-1 text-base font-bold text-gray-500">
-                You popped {goal} silly friends â€” and booped the boss! ðŸŽ‰
+                You popped {goal} silly friends — and booped the boss! 🎉
               </p>
               <div className="mt-4 flex items-center justify-center gap-2">
                 {[0, 1, 2].map((i) => (
@@ -5636,7 +5636,7 @@ export default function Home() {
                 ))}
               </div>
               <p className="mt-3 text-lg font-extrabold text-amber-500">
-                {stars === 3 ? 'PERFECT! All hearts safe!' : stars === 2 ? 'Amazing flying!' : 'You did it â€” hooray!'}
+                {stars === 3 ? 'PERFECT! All hearts safe!' : stars === 2 ? 'Amazing flying!' : 'You did it — hooray!'}
               </p>
               <p className="mt-1 flex items-center justify-center gap-1 text-sm font-bold text-rose-400">
                 <Heart size={16} className="fill-rose-400 text-rose-400" aria-hidden /> +{getModeConfig(hud.mode).hearts} fresh hearts for the next level!
@@ -5672,18 +5672,18 @@ export default function Home() {
                 }}
                 className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-amber-300 bg-amber-50 text-base font-extrabold text-amber-700 shadow-sm transition hover:bg-amber-100 active:scale-95"
               >
-                <Share2 size={20} aria-hidden /> {challengeCopied ? 'âœ¨ CHALLENGE LINK COPIED!' : 'ðŸ”— SHARE 1-CLICK CHALLENGE'}
+                <Share2 size={20} aria-hidden /> {challengeCopied ? '✨ CHALLENGE LINK COPIED!' : '🔗 SHARE 1-CLICK CHALLENGE'}
               </button>
             </div>
           </div>
         )}
 
-        {/* â•â•â•â•â•â•â•â• OVERLAY: PERK CARD DRAFT (Endless Overdrive) â•â•â•â•â•â•â•â• */}
+        {/* ════════ OVERLAY: PERK CARD DRAFT (Endless Overdrive) ════════ */}
         {ui === 'perkDraft' && (
           <div role="dialog" aria-modal="true" aria-label="Choose an Overdrive Perk" className="absolute inset-0 z-30 flex items-center justify-center overflow-y-auto bg-slate-950/80 p-4 backdrop-blur-md">
             <div className="pop-in my-auto w-full max-w-2xl rounded-3xl border-4 border-indigo-400/60 bg-gradient-to-b from-slate-900 to-indigo-950 p-6 text-center shadow-2xl sm:p-8">
               <div className="inline-flex items-center gap-2 rounded-full bg-indigo-500/20 px-4 py-1.5 text-xs font-black tracking-widest text-indigo-300 ring-1 ring-indigo-400/40 uppercase">
-                âš¡ Wave {hud.endlessWave} Cleared âš¡
+                ⚡ Wave {hud.endlessWave} Cleared ⚡
               </div>
               <h2 className="mt-3 text-3xl font-black text-white sm:text-4xl tracking-tight">
                 CHOOSE AN OVERDRIVE PERK
@@ -5752,28 +5752,28 @@ export default function Home() {
           </div>
         )}
 
-        {/* â•â•â•â•â•â•â•â• OVERLAY: GREAT TRY (out of hearts â€” always encouraging!) â•â•â•â•â•â•â•â• */}
+        {/* ════════ OVERLAY: GREAT TRY (out of hearts — always encouraging!) ════════ */}
         {ui === 'over' && (
           <div role="dialog" aria-modal="true" aria-label="Game Over" className="absolute inset-0 z-20 flex items-center justify-center overflow-y-auto bg-white/55 p-4 backdrop-blur-[2px]">
             <div className="pop-in my-auto w-full max-w-md rounded-3xl border-4 border-pink-200 bg-white p-6 text-center shadow-2xl sm:p-8">
               {hud.mode === 'endless' ? (
                 <>
-                  <div className="text-6xl" aria-hidden>âš¡</div>
+                  <div className="text-6xl" aria-hidden>⚡</div>
                   <h2 className="mt-2 text-3xl font-black text-indigo-600 sm:text-4xl">OVERDRIVE RUN OVER</h2>
                   <p className="mt-2 text-base font-bold text-gray-600">
                     You survived to <span className="text-indigo-600 font-extrabold">Wave {hud.endlessWave}</span>!
                   </p>
                   <div className="my-3 flex flex-col gap-1 rounded-2xl bg-indigo-50 p-3 text-sm font-bold text-indigo-900 border border-indigo-200">
                     <div className="flex justify-between items-center">
-                      <span>ðŸ† Best Wave Reached:</span>
+                      <span>🏆 Best Wave Reached:</span>
                       <span className="font-black text-indigo-600">Wave {saveData?.endlessMaxWave || hud.endlessWave}</span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span>â­ Endless High Score:</span>
-                      <span className="font-black text-amber-500">{saveData?.endlessHighScore || hud.score} â­</span>
+                      <span>⭐ Endless High Score:</span>
+                      <span className="font-black text-amber-500">{saveData?.endlessHighScore || hud.score} ⭐</span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span>âš¡ Perks Drafted:</span>
+                      <span>⚡ Perks Drafted:</span>
                       <span className="font-black text-purple-600">{hud.perks.length} Perks</span>
                     </div>
                   </div>
@@ -5805,7 +5805,7 @@ export default function Home() {
                     }}
                     className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-indigo-300 bg-indigo-50 text-base font-extrabold text-indigo-700 shadow-sm transition hover:bg-indigo-100 active:scale-95"
                   >
-                    <Share2 size={20} aria-hidden /> {challengeCopied ? 'âœ¨ CHALLENGE LINK COPIED!' : 'ðŸ”— SHARE 1-CLICK CHALLENGE'}
+                    <Share2 size={20} aria-hidden /> {challengeCopied ? '✨ CHALLENGE LINK COPIED!' : '🔗 SHARE 1-CLICK CHALLENGE'}
                   </button>
                   <button
                     onClick={(e) => {
@@ -5819,13 +5819,13 @@ export default function Home() {
                 </>
               ) : (
                 <>
-                  <div className="text-6xl" aria-hidden>ðŸŒˆ</div>
+                  <div className="text-6xl" aria-hidden>🌈</div>
                   <h2 className="mt-2 text-3xl font-extrabold text-pink-500 sm:text-4xl">Great try! Play again?</h2>
                   <p className="mt-2 text-base font-bold text-gray-500">
-                    The silly monsters say â€œgood game!â€ ðŸ‘¾
+                    The silly monsters say “good game!” 👾
                   </p>
                   <p className="mt-1 text-sm font-bold text-amber-500">
-                    {CHARACTERS[hud.character].emoji} {CHARACTERS[hud.character].name} says â€œGreat try, friend!â€
+                    {CHARACTERS[hud.character].emoji} {CHARACTERS[hud.character].name} says “Great try, friend!”
                   </p>
                   <p className="mt-3 flex items-center justify-center gap-1.5 text-lg font-extrabold text-amber-500">
                     <Star size={22} className="fill-amber-400 text-amber-400" aria-hidden /> You collected {hud.score} stars!
@@ -5858,7 +5858,7 @@ export default function Home() {
                     }}
                     className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-pink-300 bg-pink-50 text-base font-extrabold text-pink-700 shadow-sm transition hover:bg-pink-100 active:scale-95"
                   >
-                    <Share2 size={20} aria-hidden /> {challengeCopied ? 'âœ¨ CHALLENGE LINK COPIED!' : 'ðŸ”— SHARE 1-CLICK CHALLENGE'}
+                    <Share2 size={20} aria-hidden /> {challengeCopied ? '✨ CHALLENGE LINK COPIED!' : '🔗 SHARE 1-CLICK CHALLENGE'}
                   </button>
                   <button
                     onClick={(e) => {
@@ -5875,7 +5875,7 @@ export default function Home() {
           </div>
         )}
 
-        {/* â•â•â•â•â•â•â•â• OVERLAY: CHAMPION (all 3 levels finished!) â•â•â•â•â•â•â•â• */}
+        {/* ════════ OVERLAY: CHAMPION (all 3 levels finished!) ════════ */}
         {ui === 'won' && (
           <div role="dialog" aria-modal="true" aria-label="Victory Champion" className="absolute inset-0 z-20 flex items-center justify-center overflow-y-auto bg-white/55 p-4 backdrop-blur-[2px]">
             <div className="pop-in my-auto w-full max-w-md rounded-3xl border-4 border-amber-300 bg-white p-6 text-center shadow-2xl sm:p-8">
@@ -5884,7 +5884,7 @@ export default function Home() {
                 {hud.mode === 'adults' ? 'GROWN-UP LEGEND!' : 'YOU DID IT!'}
               </h2>
               <p className="mt-1 text-base font-bold text-gray-500">
-                {hud.mode === 'adults' ? 'You conquered Grown-Ups Mode â€” a Bubble Pop Legend! ðŸ†' : 'Youâ€™re an official Bubble Pop Champion! ðŸ†'}
+                {hud.mode === 'adults' ? 'You conquered Grown-Ups Mode — a Bubble Pop Legend! 🏆' : 'You’re an official Bubble Pop Champion! 🏆'}
               </p>
               <div className="mt-4 flex items-center justify-center gap-2">
                 {[0, 1, 2].map((i) => (
@@ -5918,14 +5918,14 @@ export default function Home() {
             </div>
           </div>
         )}
-        {/* â•â•â•â•â•â•â•â• OVERLAY: GOODBYE ðŸ‘‹ (after quitting from an end screen) â•â•â•â•â•â•â•â• */}
+        {/* ════════ OVERLAY: GOODBYE 👋 (after quitting from an end screen) ════════ */}
         {ui === 'bye' && (
           <div role="dialog" aria-modal="true" aria-label="Goodbye" className="absolute inset-0 z-20 flex items-center justify-center overflow-y-auto bg-white/55 p-4 backdrop-blur-[2px]">
             <div className="pop-in my-auto w-full max-w-md rounded-3xl border-4 border-amber-200 bg-white p-6 text-center shadow-2xl sm:p-8">
-              <div className="floaty text-6xl" aria-hidden>ðŸ‘‹</div>
+              <div className="floaty text-6xl" aria-hidden>👋</div>
               <h2 className="mt-2 text-3xl font-extrabold text-pink-500 sm:text-4xl">Thanks for playing!</h2>
               <p className="mt-2 text-base font-bold text-gray-500">
-                The silly monsters will miss you! ðŸ‘¾
+                The silly monsters will miss you! 👾
               </p>
               <button
                 onClick={(e) => {
@@ -5936,15 +5936,15 @@ export default function Home() {
               >
                 <Play size={30} aria-hidden /> COME BACK &amp; PLAY
               </button>
-              <p className="mt-3 text-xs font-bold text-gray-400">You can close this tab now â€” or stay and pop a few more! ðŸ’›</p>
+              <p className="mt-3 text-xs font-bold text-gray-400">You can close this tab now — or stay and pop a few more! 💛</p>
             </div>
           </div>
         )}
       </div>
 
-      {/* â•â•â•â•â•â•â•â• FOOTER (sticks to the bottom, always) â•â•â•â•â•â•â•â• */}
+      {/* ════════ FOOTER (sticks to the bottom, always) ════════ */}
       <footer className="mt-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t-2 border-amber-100 bg-amber-50 px-4 py-1.5 text-center text-[11px] font-bold text-amber-700 sm:text-xs">
-        <span>Made with ðŸ’› for little heroes Â· Parents: tweak speeds, colors &amp; sounds at the top of the game file</span>
+        <span>Made with 💛 for little heroes · Parents: tweak speeds, colors &amp; sounds at the top of the game file</span>
         <button
           onClick={() => setShowHelp(true)}
           className="inline-flex items-center gap-1 rounded-full bg-amber-200/80 px-2.5 py-0.5 text-amber-900 transition hover:bg-amber-300 hover:text-black"
