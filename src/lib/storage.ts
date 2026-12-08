@@ -345,6 +345,25 @@ export function persistStars(currentScore: number): void {
   }
 }
 
+const REMOTE_SYNC_ORIGIN = 'https://bubble-amber-zeta.vercel.app'
+
+function getSyncEndpoint(): string {
+  if (typeof window === 'undefined') return '/api/sync'
+  const cap = (window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor
+  if (cap?.isNativePlatform?.()) {
+    return `${REMOTE_SYNC_ORIGIN}/api/sync`
+  }
+  const loc = window.location
+  if (
+    loc?.protocol === 'capacitor:' ||
+    loc?.protocol === 'file:' ||
+    loc?.origin === 'http://localhost'
+  ) {
+    return `${REMOTE_SYNC_ORIGIN}/api/sync`
+  }
+  return '/api/sync'
+}
+
 let syncTimeout: ReturnType<typeof setTimeout> | null = null
 
 /**
@@ -362,7 +381,7 @@ export function dispatchSilentCloudSync(data: SavedGameData): void {
       const writeToken = getOrCreateWriteToken()
       if (writeToken) headers['x-write-token'] = writeToken
 
-      fetch('/api/sync', {
+      fetch(getSyncEndpoint(), {
         method: 'POST',
         headers,
         body,
@@ -396,7 +415,7 @@ export async function recoverCloudProgress(
     : `id=${encodeURIComponent(trimmed)}`
 
   try {
-    const res = await fetch(`/api/sync?${query}`, { method: 'GET' })
+    const res = await fetch(`${getSyncEndpoint()}?${query}`, { method: 'GET' })
     const json = (await res.json().catch(() => null)) as {
       success?: boolean
       data?: Partial<SavedGameData> & { profile?: Partial<PlayerProfile> }

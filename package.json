@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev -p 3000 2>&1 | tee dev.log",
     "build": "next build",
+    "build:capacitor": "node scripts/build-capacitor.mjs",
     "start": "next start",
     "lint": "eslint .",
     "test": "node --experimental-test-module-mocks --test tests/*.test.ts",
@@ -14,6 +15,9 @@
     "db:reset": "prisma migrate reset"
   },
   "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
     "@prisma/client": "^6.11.1",
     "@radix-ui/react-accordion": "^1.2.11",
     "@radix-ui/react-alert-dialog": "^1.1.14",
