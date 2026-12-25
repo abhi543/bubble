@@ -688,3 +688,90 @@ export function getWorldForLevel(levelIndex: number): WorldConfig {
   const worldId = (Math.min(12, Math.max(1, Math.floor(levelIndex / 10) + 1))) as WorldId
   return WORLDS[worldId]
 }
+
+function hashSeed(str: string): number {
+  let h = 2166136261
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  return h >>> 0
+}
+
+function createSeededRng(seedStr: string): () => number {
+  let state = hashSeed(seedStr) || 1
+  return () => {
+    state = (state + 0x6d2b79f5) | 0
+    let t = Math.imul(state ^ (state >>> 15), 1 | state)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+/**
+ * Deterministic date-seeded Daily Challenge generator so all players
+ * experience the same daily world, boss/goal, and speed curve.
+ */
+export function generateDailyLevel(dateStr: string, mode: 'kids' | 'adults' = 'adults'): LevelConfig {
+  const rng = createSeededRng(`${dateStr}:${mode}`)
+  const isAdults = mode === 'adults'
+  const worldId = (Math.floor(rng() * 12) + 1) as WorldId
+  const world = WORLDS[worldId]
+  const isBossLevel = rng() < 0.45
+  const bossIndex = isBossLevel ? worldId - 1 : -1
+  const levelIndex = (worldId - 1) * 10 + (isBossLevel ? 9 : Math.floor(rng() * 9))
+  const goal = isBossLevel
+    ? Math.round((isAdults ? 26 : 18) + rng() * 12)
+    : Math.round((isAdults ? 32 : 22) + rng() * 18)
+  const fallSpeed = Math.round((isAdults ? 72 : 48) + rng() * (isAdults ? 38 : 24))
+  const fallSpeedMax = Math.round(fallSpeed * (1.35 + rng() * 0.25))
+  const spawnEvery = Number(((isAdults ? 1.55 : 2.05) - rng() * 0.45).toFixed(2))
+  const spawnEveryMin = Math.max(0.6, Number((spawnEvery * 0.7).toFixed(2)))
+  const drift = Math.round((isAdults ? 32 : 22) + rng() * 24)
+  const maxOnScreen = isAdults ? 5 + Math.floor(rng() * 2) : 4 + Math.floor(rng() * 2)
+
+  return {
+    levelIndex,
+    levelNumber: levelIndex + 1,
+    worldId,
+    name: `Daily Pop (${dateStr}) · ${world.name}`,
+    goal,
+    spawnEvery,
+    spawnEveryMin,
+    fallSpeed,
+    fallSpeedMax,
+    drift,
+    maxOnScreen,
+    isBossLevel,
+    bossIndex,
+  }
+}
+
+/**
+ * Generate a level config for the 12-boss Boss Rush gauntlet (bossIndex 0..11).
+ */
+export function generateBossRushLevel(bossIndex: number): LevelConfig {
+  const idx = Math.min(11, Math.max(0, Math.floor(bossIndex)))
+  const worldId = (idx + 1) as WorldId
+  const boss = ALL_BOSSES[idx]
+  const fallSpeed = Math.round(62 + idx * 5.5)
+  const fallSpeedMax = Math.round(fallSpeed * 1.45)
+  const spawnEvery = Math.max(0.95, Number((2.05 - idx * 0.08).toFixed(2)))
+  const spawnEveryMin = Math.max(0.6, Number((spawnEvery * 0.72).toFixed(2)))
+
+  return {
+    levelIndex: idx,
+    levelNumber: idx + 1,
+    worldId,
+    name: `Boss Rush ${idx + 1}/12: ${boss.name}`,
+    goal: 6 + Math.floor(idx / 2),
+    spawnEvery,
+    spawnEveryMin,
+    fallSpeed,
+    fallSpeedMax,
+    drift: Math.round(28 + idx * 3),
+    maxOnScreen: Math.min(6, 3 + Math.floor(idx / 3)),
+    isBossLevel: true,
+    bossIndex: idx,
+  }
+}

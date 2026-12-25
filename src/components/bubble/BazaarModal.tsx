@@ -3,6 +3,7 @@
 import { Star } from 'lucide-react'
 import { loadLocalSave, SavedGameData } from '@/lib/storage'
 import {
+  ACHIEVEMENTS,
   BOOSTERS,
   BUBBLE_VFX,
   CharacterId,
@@ -407,6 +408,40 @@ export function BazaarModal({
                       )}
                     </div>
                   </button>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* ── SECTION 6: TROPHY CASE & ACHIEVEMENTS ── */}
+          <div className="rounded-2xl border-2 border-amber-200 bg-gradient-to-b from-amber-50/80 to-yellow-50/60 p-3.5 sm:p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="text-xl">🏆</span>
+                <h3 className="text-sm font-black text-amber-900 sm:text-base">Trophy Case &amp; Achievements</h3>
+              </div>
+              <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black text-white">
+                {(s.achievements || []).length} / {ACHIEVEMENTS.length} UNLOCKED
+              </span>
+            </div>
+            <p className="mt-1 text-xs text-amber-700">Earn shiny trophies by mastering bosses, combos, and daily runs!</p>
+
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {ACHIEVEMENTS.map((ach) => {
+                const earned = (s.achievements || []).includes(ach.id)
+                return (
+                  <div
+                    key={ach.id}
+                    className={`flex flex-col items-center rounded-xl border p-2 text-center transition ${
+                      earned
+                        ? 'border-amber-300 bg-white shadow-sm'
+                        : 'border-dashed border-slate-200 bg-slate-100/60 opacity-50'
+                    }`}
+                  >
+                    <span className={`text-2xl ${earned ? '' : 'grayscale'}`}>{ach.emoji}</span>
+                    <span className="mt-1 text-[11px] font-black text-slate-800">{ach.name}</span>
+                    <span className="mt-0.5 line-clamp-2 text-[9px] text-slate-500">{ach.desc}</span>
+                  </div>
                 )
               })}
             </div>

@@ -51,15 +51,29 @@ import {
   VolumeX,
   HelpCircle,
 } from 'lucide-react'
-import { loadLocalSave, persistStars, recordLevelCompletion, recordEndlessRun, recoverCloudProgress, saveLocalProgress, SavedGameData } from '@/lib/storage'
+import {
+  loadLocalSave,
+  persistStars,
+  recordBossRushClear,
+  recordDailyChallenge,
+  recordEndlessRun,
+  recordLevelCompletion,
+  recoverCloudProgress,
+  saveLocalProgress,
+  SavedGameData,
+  unlockAchievement,
+} from '@/lib/storage'
 import {
   BossConfig,
   EnemyType,
+  generateBossRushLevel,
+  generateDailyLevel,
   getWorldForLevel,
   LevelConfig,
   WORLDS,
 } from '@/lib/levels'
 import {
+  ACHIEVEMENTS,
   ALL_PERKS,
   BOOSTERS,
   BOSSES,
@@ -96,9 +110,22 @@ import {
   EnemyStar,
 } from '@/lib/bubble/constants'
 import { GameAudio, GameHaptics } from '@/lib/bubble/audio'
+import {
+  nativeHaptic,
+  releaseWakeLock,
+  requestWakeLock,
+  setImmersiveMode,
+  setupAndroidBackButton,
+} from '@/lib/bubble/native'
 import { BazaarModal } from '@/components/bubble/BazaarModal'
 import { RecoverModal } from '@/components/bubble/RecoverModal'
 import { HelpModal } from '@/components/bubble/HelpModal'
+
+const getTodayDateStr = () => new Date().toISOString().slice(0, 10)
+const isValidMode = (m: unknown): m is Mode =>
+  m === 'kids' || m === 'adults' || m === 'endless' || m === 'boss_rush' || m === 'daily' || m === 'zen'
+const getWorldForGame = (g: GameData) =>
+  getWorldForLevel(g.mode === 'boss_rush' ? Math.min(119, g.level * 10) : g.level)
 
 function freshGame(): GameData {
   const save = loadLocalSave()
@@ -118,10 +145,10 @@ function freshGame(): GameData {
   } catch {
     /* private browsing — no problem */
   }
-  let initialMode: Mode = (save.mode === 'kids' || save.mode === 'adults' || save.mode === 'endless') ? save.mode : 'kids'
+  let initialMode: Mode = isValidMode(save.mode) ? save.mode : 'kids'
   try {
     const localMode = typeof window !== 'undefined' ? localStorage.getItem('bubblePopMode') : null
-    if (localMode === 'kids' || localMode === 'adults' || localMode === 'endless') {
+    if (isValidMode(localMode)) {
       initialMode = localMode
     } else if (localMode) {
       localStorage.setItem('bubblePopMode', initialMode)
@@ -225,6 +252,9 @@ function freshGame(): GameData {
 /* Effective goal for the current level (turbo mode shrinks it for testing) */
 const goalOf = (g: GameData) => {
   if (g.turbo) return 2
+  if (g.mode === 'boss_rush') return 0
+  if (g.mode === 'daily') return generateDailyLevel(getTodayDateStr()).goal
+  if (g.mode === 'zen') return 999
   if (g.mode === 'endless') return 10 + (g.endlessWave || 1) * 3
   return levelsOf(g.mode)[g.level]?.goal || 15
 }
@@ -1701,13 +1731,16 @@ function burst(g: GameData, x: number, y: number, _color?: string) {
   // expanding ring
   g.parts.push({ x, y, vx: 0, vy: 0, life: 0.35, maxLife: 0.35, color: '#ffd93d', size: 12, rot: 0, vr: 0, kind: 'ring' })
   // confetti pieces
-  for (let i = 0; i < 13; i++) {
+  const isCandy = g.vfx === 'candy'
+  const count = isCandy ? 22 : 13
+  const candyPalette = ['#ff8fb1', '#ffd93d', '#7fd8be', '#c084fc', '#fb923c']
+  for (let i = 0; i < count; i++) {
     g.parts.push({
       x, y,
       vx: rand(-170, 170), vy: rand(-280, -60),
       life: rand(0.7, 1.15), maxLife: 1.15,
-      color: pick(COLORS.confetti),
-      size: rand(5, 9),
+      color: isCandy ? pick(candyPalette) : pick(COLORS.confetti),
+      size: rand(isCandy ? 6 : 5, isCandy ? 11 : 9),
       rot: rand(0, 6), vr: rand(-10, 10),
       kind: 'confetti',
     })
@@ -1982,7 +2015,7 @@ function render(ctx: CanvasRenderingContext2D, g: GameData) {
    ═══════════════════════════════════════════════════════════════════════ */
 /* 🖼 A tiny canvas that draws any pal — used on the selection cards and
    next to the hearts. Same art as the game, so everyone matches! */
-function CharacterPortrait({ id, size, expr = 'smile' }: { id: CharacterId; size: number; expr?: FaceExpr }) {
+function CharacterPortrait({ id, size, expr = 'smile', hatId }: { id: CharacterId; size: number; expr?: FaceExpr; hatId?: string }) {
   const ref = useRef<HTMLCanvasElement | null>(null)
   useEffect(() => {
     const cv = ref.current
@@ -1999,8 +2032,9 @@ function CharacterPortrait({ id, size, expr = 'smile' }: { id: CharacterId; size
     const scale = size / 110 // pals are drawn about 110px tall at full size
     ctx.scale(scale, scale)
     drawCharacter(ctx, id, expr, 0.4) // a fixed moment = a lively pose
+    if (hatId && hatId !== 'none') drawPalHat(ctx, hatId, id)
     ctx.restore()
-  }, [id, size, expr])
+  }, [id, size, expr, hatId])
   return <canvas ref={ref} style={{ width: size, height: size }} aria-hidden />
 }
 
@@ -2053,6 +2087,11 @@ export default function Home() {
     mode: 'kids' as Mode,
     character: 'rocky' as CharacterId,
     bossActive: false,
+    bossName: '',
+    bossHp: 0,
+    bossMaxHp: 1,
+    bossPhase: 1,
+    bossAttack: '',
     shield: false,
     powerType: null as PowerUpType | null,
     powerStamp: 0,
@@ -2099,7 +2138,7 @@ export default function Home() {
         const highestLvl = currentMode === 'kids' ? save.kidsHighestLevel : save.adultsHighestLevel
         setSelectedWorld(Math.floor(highestLvl / 10) + 1)
         const saved = localStorage.getItem('bubblePopMode')
-        if (saved === 'kids' || saved === 'adults' || saved === 'endless') setLastMode(saved)
+        if (isValidMode(saved)) setLastMode(saved)
         const savedPal = localStorage.getItem('bubblePopCharacter')
         if (
           savedPal === 'rocky' ||
@@ -2159,7 +2198,20 @@ export default function Home() {
     const ro = new ResizeObserver(resize)
     ro.observe(wrap)
 
-    /* copy game values into React state — throttled for continuous timers, immediate for discrete changes */
+    let bossRushStartMs = 0
+    let tookDamageThisLevel = false
+    let zenPops = 0
+    const bouncedShots = new WeakSet<Shot>()
+    const tryUnlockAch = (id: string) => {
+      if (unlockAchievement(id)) {
+        const def = ACHIEVEMENTS.find((a) => a.id === id)
+        if (def) {
+          addText(g, g.w / 2, g.h * 0.25, `🏆 ${def.name}!`, '#fbbf24', 24)
+        }
+        setSaveData(loadLocalSave())
+      }
+    }
+
     let lastContinuousSync = 0
     let lastHud = {
       level: -1,
@@ -2171,6 +2223,9 @@ export default function Home() {
       mode: '' as string,
       character: '' as string,
       bossActive: false,
+      bossHp: 0,
+      bossMaxHp: 1,
+      bossPhase: 1,
       shield: false,
       powerType: null as PowerUpType | null,
       powerStamp: -1,
@@ -2189,7 +2244,14 @@ export default function Home() {
     const syncHud = () => {
       const goal = goalOf(g)
       const maxHearts = getModeConfig(g.mode).hearts
-      const bossActive = g.monsters.some((m) => m.boss >= 0)
+      const bossMon = g.monsters.find((m) => m.boss >= 0)
+      const bossActive = Boolean(bossMon)
+      const bossCfg = bossMon ? BOSSES[Math.min(BOSSES.length - 1, bossMon.boss)] : null
+      const bossName = bossCfg?.name || ''
+      const bossHp = bossMon ? Math.max(0, bossMon.hp) : 0
+      const bossMaxHp = bossMon ? Math.max(1, bossMon.maxHp) : 1
+      const bossPhase = bossMon?.bossPhase ?? 1
+      const bossAttack = bossCfg?.specialAttack || ''
       const powerType = g.active?.type ?? null
       const powerStamp = g.active?.startedAt ?? 0
       const fMeter = Math.round(g.frenzyMeter)
@@ -2211,6 +2273,9 @@ export default function Home() {
         lastHud.mode !== g.mode ||
         lastHud.character !== g.character ||
         lastHud.bossActive !== bossActive ||
+        lastHud.bossHp !== bossHp ||
+        lastHud.bossMaxHp !== bossMaxHp ||
+        lastHud.bossPhase !== bossPhase ||
         lastHud.shield !== g.shield ||
         lastHud.powerType !== powerType ||
         lastHud.powerStamp !== powerStamp ||
@@ -2249,6 +2314,9 @@ export default function Home() {
         mode: g.mode,
         character: g.character,
         bossActive,
+        bossHp,
+        bossMaxHp,
+        bossPhase,
         shield: g.shield,
         powerType,
         powerStamp,
@@ -2275,6 +2343,11 @@ export default function Home() {
         mode: g.mode,
         character: g.character,
         bossActive,
+        bossName,
+        bossHp,
+        bossMaxHp,
+        bossPhase,
+        bossAttack,
         shield: g.shield,
         powerType,
         powerStamp,
@@ -2319,23 +2392,27 @@ export default function Home() {
         return
       }
 
-      if (g.mode === 'adults' || g.mode === 'endless') {
-        // 🎯 GROWN-UPS & ENDLESS MODE: Character perks (firing straight upward)
+      if (g.mode === 'adults' || g.mode === 'endless' || g.mode === 'boss_rush' || g.mode === 'daily') {
+        // 🎯 GROWN-UPS, ENDLESS, BOSS RUSH & DAILY: Character perks + optional angled bank shots
         const fan = g.active?.type === 'rainbow' ? [-0.24, 0, 0.24] : [0]
+        const aim = g.player.aimAngle ?? 0
+        const bankBounce = Math.abs(aim) > 0.12 ? 1 : 0
 
         if (g.character === 'rocky') {
           // 🚀 Rocky: Heavy Piercing Star Shot (pierces 2 enemies!)
           g.player.cool = 0.52
           for (const offset of fan) {
+            const ang = offset + aim
             g.shots.push({
               x: g.player.x,
               y: py - 44,
-              vy: -PLAYER.shotSpeed * 1.15 * Math.cos(offset),
-              vx: PLAYER.shotSpeed * 1.15 * Math.sin(offset),
+              vy: -PLAYER.shotSpeed * 1.15 * Math.cos(ang),
+              vx: PLAYER.shotSpeed * 1.15 * Math.sin(ang),
               r: 15,
               kind: 'star',
               wob: rand(0, 6),
               pierce: 2,
+              bounces: bankBounce,
             })
           }
         } else if (g.character === 'dolly') {
@@ -2343,14 +2420,16 @@ export default function Home() {
           g.player.cool = 0.44
           for (const sign of [-1, 1]) {
             for (const offset of fan) {
+              const ang = offset + aim
               g.shots.push({
                 x: g.player.x + 14 * sign,
                 y: py - 44,
-                vy: -PLAYER.shotSpeed * Math.cos(offset),
-                vx: PLAYER.shotSpeed * Math.sin(offset),
+                vy: -PLAYER.shotSpeed * Math.cos(ang),
+                vx: PLAYER.shotSpeed * Math.sin(ang),
                 r: 9,
                 kind: 'water',
                 wob: rand(0, 6),
+                bounces: bankBounce,
               })
             }
           }
@@ -2358,43 +2437,49 @@ export default function Home() {
           // 🐰 Bunny: Rapid-Fire Love Blaster (super fast fire rate!)
           g.player.cool = 0.22
           for (const offset of fan) {
+            const ang = offset + aim
             g.shots.push({
               x: g.player.x,
               y: py - 44,
-              vy: -PLAYER.shotSpeed * 1.1 * Math.cos(offset),
-              vx: PLAYER.shotSpeed * 1.1 * Math.sin(offset),
+              vy: -PLAYER.shotSpeed * 1.1 * Math.cos(ang),
+              vx: PLAYER.shotSpeed * 1.1 * Math.sin(ang),
               r: 10,
               kind: 'heart',
               wob: rand(0, 6),
+              bounces: bankBounce,
             })
           }
         } else if (g.character === 'zippy') {
           // 🤖 Zippy: Rainbow Pop
           g.player.cool = 0.40
           for (const offset of fan) {
+            const ang = offset + aim
             g.shots.push({
               x: g.player.x,
               y: py - 44,
-              vy: -PLAYER.shotSpeed * Math.cos(offset),
-              vx: PLAYER.shotSpeed * Math.sin(offset),
+              vy: -PLAYER.shotSpeed * Math.cos(ang),
+              vx: PLAYER.shotSpeed * Math.sin(ang),
               r: 12,
               kind: 'rainbow',
               wob: rand(0, 6),
+              bounces: Math.max(1, bankBounce),
             })
           }
         } else if (g.character === 'panda') {
           // 🐼 Panda: Giant Clover Piercer (pierces 3 enemies!)
           g.player.cool = 0.58
           for (const offset of fan) {
+            const ang = offset + aim
             g.shots.push({
               x: g.player.x,
               y: py - 44,
-              vy: -PLAYER.shotSpeed * Math.cos(offset),
-              vx: PLAYER.shotSpeed * Math.sin(offset),
+              vy: -PLAYER.shotSpeed * Math.cos(ang),
+              vx: PLAYER.shotSpeed * Math.sin(ang),
               r: 16,
               kind: 'star',
               wob: rand(0, 6),
               pierce: 3,
+              bounces: bankBounce,
             })
           }
         } else {
@@ -2403,7 +2488,7 @@ export default function Home() {
           const pelletOffsets = [-0.18, 0, 0.18]
           for (const pOff of pelletOffsets) {
             for (const offset of fan) {
-              const ang = offset + pOff
+              const ang = offset + pOff + aim
               g.shots.push({
                 x: g.player.x,
                 y: py - 44,
@@ -2412,6 +2497,7 @@ export default function Home() {
                 r: 8,
                 kind: 'heart',
                 wob: rand(0, 6),
+                bounces: bankBounce,
               })
             }
           }
@@ -2658,6 +2744,8 @@ export default function Home() {
           burst(g, m.x, m.y, '#f59e0b')
         }
       }
+      if (!prefersReducedMotion()) g.hitStop = 0.05
+      void nativeHaptic('heavy')
 
       syncHud()
     }
@@ -2694,6 +2782,13 @@ export default function Home() {
       g.tsunamiActive = 0
       g.targetX = null
       g.targetY = null
+      tookDamageThisLevel = false
+      if (g.mode === 'boss_rush' && g.level === 0) {
+        bossRushStartMs = performance.now()
+      }
+      if (g.mode === 'zen') {
+        zenPops = 0
+      }
       // Apply pre-level booster if bought
       const activeSave = loadLocalSave()
       if (activeSave.activeBooster === 'shield') {
@@ -2741,8 +2836,19 @@ export default function Home() {
       }
       g.state = 'playing'
       setUi('playing')
+      const worldCfg = getWorldForGame(g)
+      audio.setTempo(worldCfg.audioTempoBpm)
+      audio.setBossMode(false)
+      void setImmersiveMode(true)
+      void requestWakeLock()
       if (g.mode === 'endless') {
         addText(g, g.w / 2, g.h * 0.35, `🌊 WAVE ${g.endlessWave || 1} — GO!`, '#38bdf8', 34)
+      } else if (g.mode === 'boss_rush') {
+        addText(g, g.w / 2, g.h * 0.35, `🏆 BOSS ${g.level + 1} / 12 — FIGHT!`, '#f43f5e', 30)
+      } else if (g.mode === 'daily') {
+        addText(g, g.w / 2, g.h * 0.35, `📅 DAILY POP (${getTodayDateStr()}) — GO!`, '#0ea5e9', 26)
+      } else if (g.mode === 'zen') {
+        addText(g, g.w / 2, g.h * 0.35, '🪷 ZEN POP — RELAX & POP!', '#14b8a6', 28)
       } else {
         addText(g, g.w / 2, g.h * 0.35, `${levelsOf(g.mode)[g.level].name} — GO!`, '#ff8fb1')
       }
@@ -2809,7 +2915,12 @@ export default function Home() {
         g.shieldPopsCount = 0
         g.endlessPopsInWave = 0
       }
-      const highest = g.mode === 'kids' ? save.kidsHighestLevel : save.adultsHighestLevel
+      const highest =
+        g.mode === 'kids'
+          ? save.kidsHighestLevel
+          : g.mode === 'adults'
+          ? save.adultsHighestLevel
+          : 0
       const targetLvl = chosenLevel !== undefined ? chosenLevel : highest
       g.level = clamp(targetLvl, 0, 119)
       g.score = save.totalStars || 0
@@ -2900,9 +3011,11 @@ export default function Home() {
       if (g.state === 'playing') {
         g.state = 'paused'
         setUi('paused')
+        void releaseWakeLock()
       } else if (g.state === 'paused') {
         g.state = 'playing'
         setUi('playing')
+        void requestWakeLock()
       }
     }
 
@@ -2911,6 +3024,7 @@ export default function Home() {
       if (g.state === 'paused') {
         g.state = 'playing'
         setUi('playing')
+        void requestWakeLock()
       }
     }
 
@@ -2943,6 +3057,8 @@ export default function Home() {
       g.active = null
       g.shield = false
       audio.stopMusic()
+      void releaseWakeLock()
+      void setImmersiveMode(false)
       setUi('menu')
       syncHud()
     }
@@ -2993,10 +3109,25 @@ export default function Home() {
       const earned = g.hearts >= maxHearts ? 3 : g.hearts >= Math.ceil(maxHearts / 2) ? 2 : 1
       setStars(earned)
       try {
-        const updatedSave = recordLevelCompletion(g.mode, g.level, earned, g.score, hasBoss)
-        setSaveData(updatedSave)
+        if (g.mode === 'kids' || g.mode === 'adults') {
+          const updatedSave = recordLevelCompletion(g.mode, g.level, earned, g.score, hasBoss)
+          setSaveData(updatedSave)
+        } else if (g.mode === 'daily') {
+          const updatedSave = recordDailyChallenge(getTodayDateStr(), g.score)
+          setSaveData(updatedSave)
+          if ((updatedSave.dailyStreak || 0) >= 3) tryUnlockAch('daily_3')
+        } else if (g.mode === 'boss_rush' && g.level >= BOSSES.length - 1) {
+          const elapsed = Math.max(1000, Math.round(performance.now() - bossRushStartMs))
+          const updatedSave = recordBossRushClear(elapsed)
+          setSaveData(updatedSave)
+          tryUnlockAch('boss_rush_clear')
+        }
       } catch {}
-      if (g.level >= levelsOf(g.mode).length - 1) {
+      const isFinalStage =
+        g.mode === 'daily' ||
+        (g.mode === 'boss_rush' && g.level >= BOSSES.length - 1) ||
+        ((g.mode === 'kids' || g.mode === 'adults') && g.level >= levelsOf(g.mode).length - 1)
+      if (isFinalStage) {
         bigCelebration(g)
         g.state = 'won'
         setUi('won')
@@ -3014,6 +3145,14 @@ export default function Home() {
 
     /* a monster reached the ground — lose one heart, stay cheerful */
     const loseHeart = (m: Monster) => {
+      if (g.mode === 'zen') {
+        m.y = Math.max(60, m.y - 180)
+        burst(g, m.x, m.y, '#14b8a6')
+        audio.giggle()
+        addText(g, clamp(m.x, 60, g.w - 60), g.h - 150, 'Boing! 🪷', '#14b8a6', 18)
+        return
+      }
+      tookDamageThisLevel = true
       g.hearts--
       g.streak = 0 // Reset pop streak on mistake
       g.shake = 16 // screen shake!
@@ -3025,6 +3164,7 @@ export default function Home() {
       setHurtKey((k) => k + 1)
       audio.oops()
       haptics.hurt()
+      void nativeHaptic('medium')
       addText(g, clamp(m.x, 60, g.w - 60), g.h - 150, 'Oops!', '#ff8fb1')
 
       // 🧒 KIDS MODE SAFETY NET: The "No Game Over" Bubble Rescue
@@ -3105,6 +3245,9 @@ export default function Home() {
       audio.bossDown()
       audio.giantPop()
       haptics.bossPhase()
+      void nativeHaptic('heavy')
+      tryUnlockAch('first_boss')
+      if (!tookDamageThisLevel) tryUnlockAch('no_damage_boss')
       completeLevel()
     }
 
@@ -3252,7 +3395,7 @@ export default function Home() {
       // did the giant pop finish the goal? then here comes the boss!
       const goal = goalOf(g)
       const hasBoss = g.monsters.some((mm) => mm.boss >= 0)
-      if (g.popped >= goal && !g.bossSpawned && !hasBoss) spawnBoss()
+      if (g.mode !== 'zen' && g.popped >= goal && !g.bossSpawned && !hasBoss) spawnBoss()
       syncHud()
     }
 
@@ -3441,10 +3584,11 @@ export default function Home() {
       const bossCritical = bossEnemy && bossEnemy.hp / bossEnemy.maxHp <= 0.35
       const dangerHearts = g.hearts === 1
       audio.setClimax(Boolean(bossCritical || dangerHearts || g.frenzyActive))
+      audio.setBossMode(Boolean(bossEnemy))
 
       showNextIntro() // any "Meet a new friend!" pop-ups waiting their turn?
 
-      /* ── player movement & grown-ups fixed turret aiming ── */
+      /* ── player movement & grown-ups bank-shot aiming ── */
       const p = g.player
       if (p.aimAngle === undefined) p.aimAngle = 0
 
@@ -3459,11 +3603,18 @@ export default function Home() {
       p.x = clamp(p.x + vx * dt, 40, g.w - 40)
       const lean = clamp(vx / PLAYER.speed, -1, 1) * 0.22
       p.tilt += (lean - p.tilt) * Math.min(1, dt * 10)
+      if (g.mode === 'adults' || g.mode === 'endless' || g.mode === 'boss_rush' || g.mode === 'daily') {
+        const targetAim = clamp(p.tilt * 1.4, -0.42, 0.42)
+        p.aimAngle += (targetAim - p.aimAngle) * Math.min(1, dt * 8)
+      } else {
+        p.aimAngle = 0
+      }
       p.cool -= dt
       if (keys.shoot) shootNow()
 
       /* ── spawning: slow at first, gently speeding up ── */
       const palY = g.h - 96
+      const worldGimmick = getWorldForGame(g).gimmickType
       const endlessWaveNum = g.endlessWave || 1
       const L: LevelConfig = g.mode === 'endless'
         ? {
@@ -3481,6 +3632,12 @@ export default function Home() {
             isBossLevel: endlessWaveNum % 5 === 0,
             bossIndex: endlessWaveNum % 5 === 0 ? ((Math.floor(endlessWaveNum / 5) - 1) % BOSSES.length) : -1,
           }
+        : g.mode === 'boss_rush'
+        ? generateBossRushLevel(g.level)
+        : g.mode === 'daily'
+        ? generateDailyLevel(getTodayDateStr())
+        : g.mode === 'zen'
+        ? levelsOf('kids')[0]
         : levelsOf(g.mode)[g.level]
       const goal = goalOf(g)
       const progress = Math.min(1, g.popped / goal)
@@ -3668,6 +3825,15 @@ export default function Home() {
             m.y += fall * m.speedMul * slowF * dt
             m.x = clamp(m.baseX + Math.sin(Math.floor(g.et * 1.2)) * (g.w * 0.25), m.r, g.w - m.r)
             break
+        }
+
+        // 🌍 World Physics Gimmicks on regular enemies
+        if (worldGimmick === 'updraft' || worldGimmick === 'buoyancy') {
+          m.y -= fall * 0.12 * slowF * dt
+        } else if (worldGimmick === 'crosswind') {
+          m.x = clamp(m.x + Math.sin(g.time * 1.4) * 32 * dt, m.r, g.w - m.r)
+        } else if (worldGimmick === 'conveyor') {
+          m.x = clamp(m.x + (m.id % 2 === 0 ? 18 : -18) * dt, m.r, g.w - m.r)
         }
 
         // ⚡ Near-miss check for aggressive diving enemies
@@ -3934,15 +4100,24 @@ export default function Home() {
       /* ── bubbles flying up & popping monsters ── */
       for (let i = g.shots.length - 1; i >= 0; i--) {
         const s = g.shots[i]
+        if (worldGimmick === 'ice_bounce' && !s.bounces && Math.abs(s.vx ?? 0) > 10) {
+          s.bounces = 1
+        }
+        if (worldGimmick === 'crosswind') {
+          s.vx = (s.vx ?? 0) + Math.sin(g.time * 1.6) * 45 * dt
+        } else if (worldGimmick === 'gravity_well') {
+          s.vx = (s.vx ?? 0) + (g.w / 2 - s.x) * 0.35 * dt
+        }
         s.y += s.vy * dt
         s.x += (s.vx ?? 0) * dt
 
-        // 🤖 Zippy Wall Bounce: reflects off left and right canvas edges
+        // 🤖 Wall Bounce: reflects off left and right canvas edges
         if (s.bounces && s.bounces > 0) {
           if (s.x < s.r && (s.vx ?? 0) < 0) {
             s.x = s.r
             s.vx = -s.vx!
             s.bounces--
+            bouncedShots.add(s)
             g.parts.push({
               x: s.x, y: s.y, vx: rand(20, 60), vy: rand(-30, 30),
               life: 0.3, maxLife: 0.3, color: '#ffd93d', size: 6, rot: 0, vr: 0, kind: 'sparkle'
@@ -3951,6 +4126,7 @@ export default function Home() {
             s.x = g.w - s.r
             s.vx = -s.vx!
             s.bounces--
+            bouncedShots.add(s)
             g.parts.push({
               x: s.x, y: s.y, vx: rand(-60, -20), vy: rand(-30, 30),
               life: 0.3, maxLife: 0.3, color: '#ffd93d', size: 6, rot: 0, vr: 0, kind: 'sparkle'
@@ -4120,8 +4296,10 @@ export default function Home() {
                 m.bossPhase = newPhase
                 g.shake = 16
                 g.bulletTime = 0.4
+                if (!prefersReducedMotion()) g.hitStop = 0.05
                 audio.powerUp()
                 haptics.bossPhase()
+                void nativeHaptic('medium')
                 for (let k = 0; k < 3; k++) {
                   g.parts.push({
                     x: m.x,
@@ -4163,6 +4341,35 @@ export default function Home() {
               persistStars(g.score)
               audio.popFor(g.character, g.streak) // your pal's harmonic pentatonic pop!
               haptics.pop()
+              void nativeHaptic('light')
+
+              if (bouncedShots.has(s)) tryUnlockAch('bank_shot_ace')
+              if (g.vfx === 'candy') tryUnlockAch('candy_popper')
+              if (g.mode === 'zen') {
+                zenPops++
+                if (zenPops >= 50) tryUnlockAch('zen_master')
+              }
+
+              // 🌊⚡ Elemental Combos & Chain Reactions
+              if (s.kind === 'star' || s.kind === 'rainbow' || m.type === 'mitosis' || m.type === 'puffer') {
+                for (let k = g.monsters.length - 1; k >= 0; k--) {
+                  const other = g.monsters[k]
+                  if (other.boss >= 0) continue
+                  const cdx = other.x - m.x
+                  const cdy = other.y - m.y
+                  if (cdx * cdx + cdy * cdy < 70 * 70) {
+                    other.hp--
+                    other.hitFlash = 0.3
+                    if (other.hp <= 0) {
+                      g.monsters.splice(k, 1)
+                      burst(g, other.x, other.y, other.color)
+                      g.popped++
+                      g.score++
+                      addText(g, other.x, other.y - 10, '⚡ COMBO!', '#38bdf8', 15)
+                    }
+                  }
+                }
+              }
 
               // ⏱️ Adrenaline Decaying Rush Multiplier
               const maxMul = (g.mode === 'endless' && g.perks?.includes('adrenaline')) ? 5.0 : 3.5
@@ -4277,6 +4484,7 @@ export default function Home() {
               if (Math.random() < PU.starChance) {
                 g.starDrops.push({ x: m.x, y: m.y, vx: rand(-50, 50), vy: -90, rot: rand(0, 6), vr: rand(-5, 5), alpha: 1 })
               }
+              if (g.streak >= 10) tryUnlockAch('frenzy_10')
               // goal reached? time for the level's big friendly boss (or wave clear)!
               if (g.mode === 'endless') {
                 if ((g.endlessWave || 1) % 5 === 0) {
@@ -4286,10 +4494,13 @@ export default function Home() {
                     triggerPerkDraft()
                   }
                 }
-              } else {
+              } else if (g.mode !== 'zen') {
                 if (g.popped >= goal && !g.bossSpawned) spawnBoss()
               }
             } else {
+              if (s.kind === 'water') {
+                m.speedMul = Math.max(0.45, m.speedMul * 0.85)
+              }
               // "tee-hee!" — Sleepy Cloud giggles & turns lighter after boop one
               audio.giggle()
               addText(g, m.x, m.y - m.r - 8, 'Tee-hee!', '#5f7d9c', 18)
@@ -4725,8 +4936,37 @@ export default function Home() {
     }
     raf = requestAnimationFrame(loop)
 
+    const removeBackBtn = setupAndroidBackButton(() => {
+      if (modalStateRef.current.showHelp) {
+        setShowHelp(false)
+        return true
+      }
+      if (modalStateRef.current.showRecover) {
+        setShowRecover(false)
+        return true
+      }
+      if (g.state === 'bazaar') {
+        closeBazaar()
+        return true
+      }
+      if (g.state === 'levelSelect' || g.state === 'modeSelect') {
+        toMenu()
+        return true
+      }
+      if (g.state === 'charSelect') {
+        backToModes()
+        return true
+      }
+      if (g.state === 'playing' || g.state === 'paused') {
+        togglePause()
+        return true
+      }
+      return false
+    })
+
     return () => {
       cancelAnimationFrame(raf)
+      removeBackBtn()
       if (introTimer.id) {
         clearTimeout(introTimer.id)
         introTimer.id = null
@@ -4741,12 +4981,14 @@ export default function Home() {
       canvas.removeEventListener('pointercancel', onPointerCancel)
       canvas.removeEventListener('contextmenu', onContextMenu)
       audio.stopMusic()
+      void releaseWakeLock()
+      void setImmersiveMode(false)
       controlsRef.current = null
     }
   }, [])
 
   const goal = hud.goal
-  const pct = Math.min(100, Math.round((hud.popped / goal) * 100))
+  const pct = goal <= 0 ? 100 : Math.min(100, Math.round((hud.popped / goal) * 100))
   const powerCfg = hud.powerType ? POWERUPS[hud.powerType] : null
 
   return (
@@ -4791,7 +5033,7 @@ export default function Home() {
         {/* ── HUD: pal face + hearts, shield badge & power-up ring (top-left) ── */}
         <div className="pointer-events-none absolute left-3 top-3 z-30 flex flex-row flex-wrap items-center gap-1.5 sm:flex-col sm:items-start sm:gap-2">
           <div key={hurtKey} className={`flex items-center gap-1 rounded-full bg-white/85 py-1.5 pl-2 pr-3 shadow-md sm:gap-1.5 sm:py-2 sm:pl-3 sm:pr-4 ${hud.hearts < hud.maxHearts ? 'heart-shake' : ''}`}>
-            <CharacterPortrait id={hud.character} size={30} />
+            <CharacterPortrait id={hud.character} size={30} hatId={saveData?.activeCosmetic} />
             {Array.from({ length: getModeConfig(hud.mode).hearts }, (_, i) => (
               <Heart
                 key={i}
@@ -4840,27 +5082,58 @@ export default function Home() {
         </div>
 
         {/* ── HUD: level & progress (top-center; below top row on phones) ── */}
-        <div className="pointer-events-none absolute left-1/2 top-[104px] z-10 w-44 -translate-x-1/2 rounded-2xl bg-white/85 px-3 py-1.5 text-center shadow-md sm:top-3 sm:w-48 sm:px-4 sm:py-2">
+        <div className="pointer-events-none absolute left-1/2 top-[104px] z-10 w-44 -translate-x-1/2 rounded-2xl bg-white/85 px-3 py-1.5 text-center shadow-md sm:top-3 sm:w-52 sm:px-4 sm:py-2">
           <div className="text-sm font-extrabold text-amber-600 sm:text-base">
-            {hud.mode === 'endless' ? `🌊 WAVE ${hud.endlessWave}` : (getModeConfig(hud.mode).levels[hud.level]?.name || `Level ${hud.level + 1}`)}
+            {hud.mode === 'endless'
+              ? `🌊 WAVE ${hud.endlessWave}`
+              : hud.mode === 'boss_rush'
+              ? `🏆 BOSS ${hud.level + 1} / 12`
+              : hud.mode === 'daily'
+              ? '📅 DAILY POP'
+              : hud.mode === 'zen'
+              ? '🪷 ZEN POP'
+              : getModeConfig(hud.mode).levels[hud.level]?.name || `Level ${hud.level + 1}`}
           </div>
           <div className="text-[10px] font-bold text-amber-500">
-            {hud.mode === 'endless' ? `Endless Overdrive · ${hud.perks.length} Perks` : `World ${Math.floor(hud.level / 10) + 1} of 12`}
-          </div>
-          <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-amber-100">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-pink-400 to-amber-400 transition-all duration-300"
-              style={{ width: `${pct}%` }}
-            />
+            {hud.mode === 'endless'
+              ? `Endless Overdrive · ${hud.perks.length} Perks`
+              : hud.mode === 'boss_rush'
+              ? '12-Boss Gauntlet'
+              : hud.mode === 'daily'
+              ? `Streak: ${saveData?.dailyStreak || 0} days`
+              : hud.mode === 'zen'
+              ? 'Cozy Endless Sandbox'
+              : `World ${Math.floor(hud.level / 10) + 1} of 12`}
           </div>
           {hud.bossActive ? (
-            <div className="mt-0.5 text-xs font-extrabold text-pink-500">
-              {hud.mode === 'endless' ? '⚡ ELITE BOSS BATTLE!' : '⭐ boss time!'}
+            <div className="mt-1">
+              <div className="flex items-center justify-between text-[10px] font-black text-rose-600">
+                <span className="truncate">{hud.bossName || 'BOSS'}</span>
+                <span>{hud.bossHp}/{hud.bossMaxHp}</span>
+              </div>
+              <div className="mt-0.5 h-2.5 w-full overflow-hidden rounded-full bg-rose-100 ring-1 ring-rose-200">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 transition-all duration-150"
+                  style={{ width: `${Math.min(100, Math.max(0, Math.round((hud.bossHp / hud.bossMaxHp) * 100)))}%` }}
+                />
+              </div>
+              <div className="mt-0.5 truncate text-[9px] font-extrabold text-pink-600">
+                {hud.bossPhase >= 3 ? '🔥 OVERDRIVE' : hud.bossPhase === 2 ? '⚡ FURY' : '⭐ BOSS'}
+                {hud.bossAttack ? ` · ${hud.bossAttack}` : ''}
+              </div>
             </div>
           ) : (
-            <div className="mt-0.5 text-xs font-bold text-gray-500">
-              {Math.min(hud.popped, goal)} / {goal} popped
-            </div>
+            <>
+              <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-amber-100">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-pink-400 to-amber-400 transition-all duration-300"
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+              <div className="mt-0.5 text-xs font-bold text-gray-500">
+                {hud.mode === 'zen' ? `${hud.popped} popped 🪷` : `${Math.min(hud.popped, goal)} / ${goal} popped`}
+              </div>
+            </>
           )}
 
           {/* ⚡ FRENZY / BUBBLE RUSH METER */}
@@ -5183,7 +5456,7 @@ export default function Home() {
                     <span className="flex flex-col items-start leading-tight">
                       <span>RESUME LEVEL {hud.level + 1}</span>
                       <span className="text-xs font-semibold text-emerald-100">
-                        {getModeConfig(hud.mode).levels[hud.level]?.name || `World ${Math.floor(hud.level / 10) + 1}`} · {hud.mode === 'kids' ? 'Kids' : hud.mode === 'endless' ? 'Endless' : 'Grown-Ups'}
+                        {getModeConfig(hud.mode).levels[hud.level]?.name || `World ${Math.floor(hud.level / 10) + 1}`} · {MODES[hud.mode]?.label || 'Kids'}
                       </span>
                     </span>
                   </button>
@@ -5278,7 +5551,7 @@ export default function Home() {
                 <div className="text-center">
                   <h2 className="text-xl font-extrabold text-pink-500 sm:text-2xl">World Map</h2>
                   <div className="text-xs font-bold text-gray-400">
-                    Mode: <span className="font-extrabold text-amber-600">{hud.mode === 'kids' ? 'Kids 🧒' : hud.mode === 'endless' ? 'Endless ⚡' : 'Grown-Ups 🧑‍🚀'}</span> · ⭐ {hud.score} stars
+                    Mode: <span className="font-extrabold text-amber-600">{MODES[hud.mode]?.emoji} {MODES[hud.mode]?.label}</span> · ⭐ {hud.score} stars
                   </div>
                 </div>
                 <button
@@ -5505,6 +5778,48 @@ export default function Home() {
               <button
                 onClick={(e) => {
                   e.currentTarget.blur()
+                  controlsRef.current?.pickMode('boss_rush')
+                }}
+                className="relative mt-2 flex h-14 w-full items-center justify-center gap-3 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-lg font-extrabold text-white shadow-md transition hover:brightness-105 active:scale-95"
+              >
+                <span className="text-2xl" aria-hidden>🏆</span>
+                <span className="flex flex-col items-start leading-tight">
+                  <span>{MODES.boss_rush.label}</span>
+                  <span className="text-[10px] font-bold text-white/90">{MODES.boss_rush.blurb}</span>
+                </span>
+              </button>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <button
+                  onClick={(e) => {
+                    e.currentTarget.blur()
+                    controlsRef.current?.pickMode('daily')
+                  }}
+                  className="flex h-14 items-center justify-center gap-2 rounded-full bg-sky-500 px-3 text-sm font-extrabold text-white shadow-md transition hover:bg-sky-600 active:scale-95"
+                >
+                  <span className="text-xl" aria-hidden>📅</span>
+                  <span className="flex flex-col items-start leading-tight">
+                    <span>{MODES.daily.label}</span>
+                    <span className="text-[9px] font-bold text-sky-100">Streak {saveData?.dailyStreak || 0}d</span>
+                  </span>
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.currentTarget.blur()
+                    controlsRef.current?.pickMode('zen')
+                  }}
+                  className="flex h-14 items-center justify-center gap-2 rounded-full bg-teal-500 px-3 text-sm font-extrabold text-white shadow-md transition hover:bg-teal-600 active:scale-95"
+                >
+                  <span className="text-xl" aria-hidden>🪷</span>
+                  <span className="flex flex-col items-start leading-tight">
+                    <span>{MODES.zen.label}</span>
+                    <span className="text-[9px] font-bold text-teal-100">No-fail cozy</span>
+                  </span>
+                </button>
+              </div>
+
+              <button
+                onClick={(e) => {
+                  e.currentTarget.blur()
                   controlsRef.current?.toMenu()
                 }}
                 className="mt-4 w-full rounded-full py-2 text-sm font-bold text-gray-400 underline underline-offset-2 transition hover:text-pink-500"
@@ -5553,7 +5868,7 @@ export default function Home() {
                       }`}
                     >
                       <div className={sel ? 'wiggle' : isUnlocked ? 'floaty' : 'grayscale'}>
-                        <CharacterPortrait id={id} size={86} />
+                        <CharacterPortrait id={id} size={86} hatId={sel ? saveData?.activeCosmetic : undefined} />
                       </div>
                       <span className="mt-1 text-sm font-extrabold leading-tight text-gray-700">{c.name}</span>
                       <span className="mt-0.5 text-[11px] font-bold text-gray-400">{c.tagline}</span>
@@ -5927,6 +6242,48 @@ export default function Home() {
               <p className="mt-2 text-base font-bold text-gray-500">
                 The silly monsters will miss you! 👾
               </p>
+              <button
+                onClick={(e) => {
+                  e.currentTarget.blur()
+                  controlsRef.current?.pickMode('boss_rush')
+                }}
+                className="relative mt-2 flex h-14 w-full items-center justify-center gap-3 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-lg font-extrabold text-white shadow-md transition hover:brightness-105 active:scale-95"
+              >
+                <span className="text-2xl" aria-hidden>🏆</span>
+                <span className="flex flex-col items-start leading-tight">
+                  <span>{MODES.boss_rush.label}</span>
+                  <span className="text-[10px] font-bold text-white/90">{MODES.boss_rush.blurb}</span>
+                </span>
+              </button>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <button
+                  onClick={(e) => {
+                    e.currentTarget.blur()
+                    controlsRef.current?.pickMode('daily')
+                  }}
+                  className="flex h-14 items-center justify-center gap-2 rounded-full bg-sky-500 px-3 text-sm font-extrabold text-white shadow-md transition hover:bg-sky-600 active:scale-95"
+                >
+                  <span className="text-xl" aria-hidden>📅</span>
+                  <span className="flex flex-col items-start leading-tight">
+                    <span>{MODES.daily.label}</span>
+                    <span className="text-[9px] font-bold text-sky-100">Streak {saveData?.dailyStreak || 0}d</span>
+                  </span>
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.currentTarget.blur()
+                    controlsRef.current?.pickMode('zen')
+                  }}
+                  className="flex h-14 items-center justify-center gap-2 rounded-full bg-teal-500 px-3 text-sm font-extrabold text-white shadow-md transition hover:bg-teal-600 active:scale-95"
+                >
+                  <span className="text-xl" aria-hidden>🪷</span>
+                  <span className="flex flex-col items-start leading-tight">
+                    <span>{MODES.zen.label}</span>
+                    <span className="text-[9px] font-bold text-teal-100">No-fail cozy</span>
+                  </span>
+                </button>
+              </div>
+
               <button
                 onClick={(e) => {
                   e.currentTarget.blur()

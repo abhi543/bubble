@@ -4,6 +4,8 @@ import {
   ALL_BOSSES,
   ALL_ENEMIES,
   WORLDS,
+  generateBossRushLevel,
+  generateDailyLevel,
   generateLevels,
   getWorldForLevel,
 } from '../src/lib/levels.ts'
@@ -48,5 +50,33 @@ describe('levels.ts', () => {
     assert.equal(getWorldForLevel(19).id, 2)
     assert.equal(getWorldForLevel(119).id, 12)
     assert.equal(getWorldForLevel(999).id, 12)
+  })
+
+  it('generateDailyLevel is deterministic for a given dateStr and mode', () => {
+    const a1 = generateDailyLevel('2026-12-25', 'adults')
+    const a2 = generateDailyLevel('2026-12-25', 'adults')
+    const b = generateDailyLevel('2026-12-26', 'adults')
+    const k = generateDailyLevel('2026-12-25', 'kids')
+
+    assert.deepEqual(a1, a2)
+    assert.ok(a1.worldId >= 1 && a1.worldId <= 12)
+    assert.ok(a1.goal > 0)
+    assert.ok(a1.name.includes('2026-12-25'))
+    assert.notDeepEqual(a1, b)
+    assert.notEqual(a1.name, k.name)
+  })
+
+  it('generateBossRushLevel produces 12 valid boss gauntlet levels', () => {
+    for (let i = 0; i < 12; i++) {
+      const lvl = generateBossRushLevel(i)
+      assert.equal(lvl.levelIndex, i)
+      assert.equal(lvl.levelNumber, i + 1)
+      assert.equal(lvl.worldId, i + 1)
+      assert.equal(lvl.isBossLevel, true)
+      assert.equal(lvl.bossIndex, i)
+      assert.ok(lvl.goal > 0)
+    }
+    assert.equal(generateBossRushLevel(-3).bossIndex, 0)
+    assert.equal(generateBossRushLevel(99).bossIndex, 11)
   })
 })

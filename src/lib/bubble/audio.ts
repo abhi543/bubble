@@ -61,6 +61,7 @@ export class GameAudio {
   private step = 0
   private nextTime = 0
   private stepDur = 0.25
+  private bossMode = false
   muted = false
 
   init() {
@@ -164,6 +165,14 @@ export class GameAudio {
       this.tone({ freq: 520 * mul, time: t + 0.07, dur: 0.1, type: 'sine', vol: 0.1, glide: 740 * mul })
     } else if (char === 'bunny') {
       this.tone({ freq: 440 * mul, time: t, dur: 0.18, type: 'triangle', vol: 0.22, glide: 660 * mul })
+    } else if (char === 'panda') {
+      // Warm woody bamboo marimba plink
+      this.tone({ freq: 392 * mul, time: t, dur: 0.13, type: 'sine', vol: 0.24, glide: 440 * mul })
+      this.tone({ freq: 587.33 * mul, time: t + 0.03, dur: 0.09, type: 'triangle', vol: 0.12 })
+    } else if (char === 'kitty') {
+      // Bright sparkly bell chime
+      this.tone({ freq: 1046.5 * mul, time: t, dur: 0.14, type: 'sine', vol: 0.18, glide: 1318.5 * mul })
+      this.tone({ freq: 1567.98 * mul, time: t + 0.035, dur: 0.11, type: 'triangle', vol: 0.11 })
     } else {
       this.tone({ freq: 660 * mul, time: t, dur: 0.08, type: 'square', vol: 0.1 })
       this.tone({ freq: 990 * mul, time: t + 0.06, dur: 0.1, type: 'square', vol: 0.08 })
@@ -316,6 +325,15 @@ export class GameAudio {
     this.stepDur = active ? 0.185 : 0.23
   }
 
+  setTempo(bpm: number) {
+    const safeBpm = Math.max(60, Math.min(200, bpm || 110))
+    this.stepDur = 60 / safeBpm / 2
+  }
+
+  setBossMode(active: boolean) {
+    this.bossMode = active
+  }
+
   startMusic(fast = false) {
     this.init()
     if (!this.ctx || this.musicTimer) return
@@ -355,5 +373,15 @@ export class GameAudio {
     if (s % 8 === 0) this.tone({ freq: this.f(BASS[(s / 8) | 0]), time: t, dur: 0.5, type: 'sine', vol: 0.2, dest: this.musicGain })
     if (s % 8 === 4) this.tone({ freq: this.f(BASS[(s / 8) | 0]) + 12, time: t, dur: 0.3, type: 'sine', vol: 0.1, dest: this.musicGain })
     if (s % 2 === 1) this.tone({ freq: 2100, time: t, dur: 0.03, vol: 0.025, dest: this.musicGain })
+
+    if (this.bossMode) {
+      const bossRoot = BASS[(s / 8) | 0] - 12
+      if (s % 2 === 0) {
+        this.tone({ freq: this.f(bossRoot + (s % 4 === 2 ? 12 : 0)), time: t, dur: 0.14, type: 'sawtooth', vol: 0.08, dest: this.musicGain })
+      }
+      if (s % 4 === 2) {
+        this.tone({ freq: this.f(bossRoot + 19), time: t, dur: 0.11, type: 'square', vol: 0.05, dest: this.musicGain })
+      }
+    }
   }
 }

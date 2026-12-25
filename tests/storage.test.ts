@@ -6,9 +6,12 @@ import {
   generateAnimalCode,
   loadLocalSave,
   persistStars,
+  recordBossRushClear,
+  recordDailyChallenge,
   recordEndlessRun,
   recordLevelCompletion,
   saveLocalProgress,
+  unlockAchievement,
 } from '../src/lib/storage.ts'
 
 function installBrowserStubs() {
@@ -97,5 +100,42 @@ describe('storage.ts', () => {
     assert.equal(updated.endlessMaxWave, 7)
     assert.equal(updated.totalScore, 120)
     assert.equal(updated.totalStars, 120)
+  })
+
+  it('unlockAchievement unlocks once and is idempotent', () => {
+    assert.equal(unlockAchievement('first_boss'), true)
+    assert.equal(unlockAchievement('first_boss'), false)
+    assert.equal(unlockAchievement('bank_shot_ace'), true)
+    assert.deepEqual(loadLocalSave().achievements, ['first_boss', 'bank_shot_ace'])
+  })
+
+  it('recordBossRushClear keeps the fastest clear time', () => {
+    recordBossRushClear(95000)
+    assert.equal(loadLocalSave().bossRushBestMs, 95000)
+    recordBossRushClear(120000)
+    assert.equal(loadLocalSave().bossRushBestMs, 95000)
+    recordBossRushClear(78000)
+    assert.equal(loadLocalSave().bossRushBestMs, 78000)
+  })
+
+  it('recordDailyChallenge tracks consecutive day streaks and resets on gaps', () => {
+    let save = recordDailyChallenge('2026-12-23', 40)
+    assert.equal(save.dailyBestDate, '2026-12-23')
+    assert.equal(save.dailyStreak, 1)
+
+    // Same day replay preserves streak
+    save = recordDailyChallenge('2026-12-23', 60)
+    assert.equal(save.dailyStreak, 1)
+    assert.equal(save.totalScore, 60)
+
+    // Next day increments streak
+    save = recordDailyChallenge('2026-12-24', 50)
+    assert.equal(save.dailyStreak, 2)
+    assert.equal(save.totalScore, 60)
+
+    // Skipping a day resets streak to 1
+    save = recordDailyChallenge('2026-12-26', 80)
+    assert.equal(save.dailyStreak, 1)
+    assert.equal(save.totalScore, 80)
   })
 })

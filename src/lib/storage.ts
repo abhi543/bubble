@@ -23,7 +23,7 @@ export interface LevelRecord {
 
 export interface SavedGameData {
   profile: PlayerProfile
-  mode: 'kids' | 'adults' | 'endless'
+  mode: 'kids' | 'adults' | 'endless' | 'boss_rush' | 'daily' | 'zen'
   kidsHighestLevel: number
   adultsHighestLevel: number
   kidsStarsTotal: number
@@ -44,6 +44,10 @@ export interface SavedGameData {
   endlessHighScore?: number
   bestEndlessScore?: number
   endlessMaxWave?: number
+  achievements?: string[]
+  bossRushBestMs?: number
+  dailyBestDate?: string
+  dailyStreak?: number
 }
 
 const ADJECTIVES = [
@@ -191,7 +195,8 @@ export function loadLocalSave(): SavedGameData {
       return fresh
     }
     // Sanitize mode in case an older or corrupted save had 'advanced' or invalid mode
-    if (parsed.mode !== 'kids' && parsed.mode !== 'adults' && parsed.mode !== 'endless') {
+    const validModes = new Set(['kids', 'adults', 'endless', 'boss_rush', 'daily', 'zen'])
+    if (!parsed.mode || !validModes.has(parsed.mode)) {
       parsed.mode = 'kids'
     }
     if (!parsed.kidsLevelsRecord) {
@@ -427,7 +432,8 @@ export async function recoverCloudProgress(
     }
 
     const recovered = json.data as SavedGameData
-    if (recovered.mode !== 'kids' && recovered.mode !== 'adults' && recovered.mode !== 'endless') {
+    const validModes = new Set(['kids', 'adults', 'endless', 'boss_rush', 'daily', 'zen'])
+    if (!recovered.mode || !validModes.has(recovered.mode)) {
       recovered.mode = 'kids'
     }
     if (!recovered.kidsLevelsRecord) {
@@ -461,6 +467,60 @@ export function recordEndlessRun(score: number, wave: number): SavedGameData {
   save.endlessMaxWave = Math.max(save.endlessMaxWave || 0, wave)
   save.totalScore = Math.max(save.totalScore || 0, score)
   save.totalStars = Math.max(save.totalStars || 0, score)
+  saveLocalProgress(save)
+  return save
+}
+
+/**
+ * Unlock an achievement id once; returns true if newly unlocked.
+ */
+export function unlockAchievement(id: string): boolean {
+  if (!id) return false
+  const save = loadLocalSave()
+  const list = save.achievements ? [...save.achievements] : []
+  if (list.includes(id)) return false
+  list.push(id)
+  save.achievements = list
+  saveLocalProgress(save)
+  return true
+}
+
+/**
+ * Record a Boss Rush full 12-boss clear time (in milliseconds).
+ */
+export function recordBossRushClear(elapsedMs: number): SavedGameData {
+  const save = loadLocalSave()
+  if (elapsedMs > 0) {
+    save.bossRushBestMs = save.bossRushBestMs
+      ? Math.min(save.bossRushBestMs, elapsedMs)
+      : elapsedMs
+  }
+  saveLocalProgress(save)
+  return save
+}
+
+function isPreviousCalendarDay(prevDateStr: string, currDateStr: string): boolean {
+  const prevMs = Date.parse(`${prevDateStr}T00:00:00Z`)
+  const currMs = Date.parse(`${currDateStr}T00:00:00Z`)
+  if (Number.isNaN(prevMs) || Number.isNaN(currMs)) return false
+  return Math.round((currMs - prevMs) / 86400000) === 1
+}
+
+/**
+ * Record a Daily Challenge completion, updating dailyStreak and totalScore.
+ */
+export function recordDailyChallenge(dateStr: string, score: number): SavedGameData {
+  const save = loadLocalSave()
+  const prevDate = save.dailyBestDate
+  if (prevDate === dateStr) {
+    save.dailyStreak = Math.max(1, save.dailyStreak || 1)
+  } else if (prevDate && isPreviousCalendarDay(prevDate, dateStr)) {
+    save.dailyStreak = (save.dailyStreak || 0) + 1
+  } else {
+    save.dailyStreak = 1
+  }
+  save.dailyBestDate = dateStr
+  save.totalScore = Math.max(save.totalScore || 0, score)
   saveLocalProgress(save)
   return save
 }

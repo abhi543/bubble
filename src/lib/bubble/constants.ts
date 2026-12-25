@@ -4,6 +4,8 @@ import {
   BossConfig,
   EnemyConfig,
   EnemyType,
+  generateBossRushLevel,
+  generateDailyLevel,
   generateLevels,
   LevelConfig,
   MoveKind,
@@ -29,7 +31,7 @@ export const COLORS = {
 /* ───────────────────────────────────────────────────────────────────────
    SETUP 2 · GAME MODES 🧒🧑‍🚀
    ─────────────────────────────────────────────────────────────────────── */
-export type Mode = 'kids' | 'adults' | 'endless'
+export type Mode = 'kids' | 'adults' | 'endless' | 'boss_rush' | 'daily' | 'zen'
 
 export interface ModeConfig {
   label: string
@@ -72,6 +74,36 @@ export const MODES: Record<Mode, ModeConfig> = {
     shootCooldown: 0.35,
     fastMusic: true,
     levels: generateLevels('adults'),
+  },
+  boss_rush: {
+    label: 'BOSS RUSH',
+    emoji: '👹',
+    blurb: '12-boss gauntlet · speedrun timer · ultimate showdown',
+    hearts: 3,
+    monsterRadius: [18, 26],
+    shootCooldown: 0.36,
+    fastMusic: true,
+    levels: Array.from({ length: 12 }, (_, i) => generateBossRushLevel(i)),
+  },
+  daily: {
+    label: 'DAILY POP',
+    emoji: '📅',
+    blurb: 'same daily challenge for everyone · build your streak!',
+    hearts: 4,
+    monsterRadius: [18, 26],
+    shootCooldown: 0.35,
+    fastMusic: true,
+    levels: [generateDailyLevel(new Date().toISOString().slice(0, 10))],
+  },
+  zen: {
+    label: 'ZEN POP',
+    emoji: '🧘',
+    blurb: 'cozy zero-penalty popping · no heart loss · pure chill',
+    hearts: 99,
+    monsterRadius: [22, 30],
+    shootCooldown: 0.3,
+    fastMusic: false,
+    levels: generateLevels('kids'),
   },
 }
 
@@ -309,6 +341,25 @@ export const STICKERS: StickerDef[] = [
   { id: 's_ghost', name: 'Sneaky Ghosty', emoji: '👻', rarity: 'Rare', fact: "Ghosty isn't scary at all—it hides because it gets shy!" },
   { id: 's_king', name: 'King Blobby', emoji: '👑', rarity: 'Legendary', fact: 'His paper crown was folded by the sun itself!' },
   { id: 's_bunny', name: 'Big Bunny Boss', emoji: '🐰', rarity: 'Legendary', fact: 'Can jump so high it boops the clouds with its ears.' },
+]
+
+/* ════════ 🏆 ACHIEVEMENTS TROPHY CASE ════════ */
+export interface AchievementDef {
+  id: string
+  name: string
+  emoji: string
+  desc: string
+}
+
+export const ACHIEVEMENTS: AchievementDef[] = [
+  { id: 'first_boss', name: 'Boss Booper', emoji: '👑', desc: 'Defeat your first World Boss!' },
+  { id: 'no_damage_boss', name: 'Untouchable Hero', emoji: '🛡️', desc: 'Defeat a boss without losing a single heart.' },
+  { id: 'frenzy_10', name: 'Frenzy Master', emoji: '🔥', desc: 'Reach a 10+ pop streak or Frenzy overdrive!' },
+  { id: 'daily_3', name: 'Daily Devotee', emoji: '📅', desc: 'Complete Daily Pop 3 days in a row.' },
+  { id: 'boss_rush_clear', name: 'Gauntlet Champion', emoji: '👹', desc: 'Clear all 12 bosses in Boss Rush mode!' },
+  { id: 'candy_popper', name: 'Sweet Tooth', emoji: '🍩', desc: 'Pop enemies using the Donut Confetti VFX.' },
+  { id: 'bank_shot_ace', name: 'Bank-Shot Ace', emoji: '🎱', desc: 'Land an angled ricochet bank-shot pop!' },
+  { id: 'zen_master', name: 'Cozy Zen Popper', emoji: '🧘', desc: 'Pop 50+ bubbles in Zen Pop mode.' },
 ]
 
 /* ════════ 🐾 SECRET HERO PALS ════════ */
