@@ -1,14 +1,16 @@
+import shopData from '@/data/shop.json' with { type: 'json' }
+import achievementsData from '@/data/achievements.json' with { type: 'json' }
 import {
   ALL_BOSSES,
   ALL_ENEMIES,
-  BossConfig,
-  EnemyConfig,
-  EnemyType,
+  type BossConfig,
+  type EnemyConfig,
+  type EnemyType,
   generateBossRushLevel,
   generateDailyLevel,
   generateLevels,
-  LevelConfig,
-  MoveKind,
+  type LevelConfig,
+  type MoveKind,
 } from '@/lib/levels'
 
 /* ───────────────────────────────────────────────────────────────────────
@@ -313,15 +315,7 @@ export interface VFXDef {
   glowColor: string
 }
 
-export const BUBBLE_VFX: VFXDef[] = [
-  { id: 'classic', name: 'Classic Pop', emoji: '🫧', cost: 0, reqLevel: 0, desc: 'Original happy bubbly projectiles.', glowColor: '#38bdf8' },
-  { id: 'stardust', name: 'Golden Stardust', emoji: '✨', cost: 35, reqLevel: 5, desc: 'Gleaming golden star trails trailing behind every shot!', glowColor: '#ffd93d' },
-  { id: 'neon', name: 'Cyber Neon', emoji: '⚡', cost: 45, reqLevel: 10, desc: 'Electrified cyan laser stream and cyber particles!', glowColor: '#00f2fe' },
-  { id: 'rainbow', name: 'Prismatic Ribbon', emoji: '🌈', cost: 55, reqLevel: 15, desc: 'Shimmering polychrome light trails that cycle in the sky!', glowColor: '#ff007f' },
-  { id: 'music', name: 'Melody Notes', emoji: '🎵', cost: 30, reqLevel: 25, desc: 'Bubbles chime musical tones as they fly!', glowColor: '#ec4899' },
-  { id: 'galaxy', name: 'Galaxy Stars', emoji: '🌌', cost: 40, reqLevel: 30, desc: 'Cosmic starlight particles and dark purple glow.', glowColor: '#8b5cf6' },
-  { id: 'candy', name: 'Donut Confetti', emoji: '🍩', cost: 50, reqLevel: 35, desc: 'Sprinkles burst from popped enemies!', glowColor: '#f59e0b' },
-]
+export const BUBBLE_VFX: VFXDef[] = shopData.vfx as VFXDef[]
 
 /* ════════ 🎰 MONSTER STICKERS ════════ */
 export interface StickerDef {
@@ -332,16 +326,7 @@ export interface StickerDef {
   fact: string
 }
 
-export const STICKERS: StickerDef[] = [
-  { id: 's_blobby', name: 'Blobby Green', emoji: '🟢', rarity: 'Common', fact: 'Blobby is made of pure sweet lime jelly and loves tickles.' },
-  { id: 's_zoe', name: 'Zigzag Zoe', emoji: '⚡', rarity: 'Common', fact: 'Zoe wiggles because she hears invisible dance beats in the clouds.' },
-  { id: 's_bob', name: 'Bouncy Bob', emoji: '🟣', rarity: 'Common', fact: 'Bob has bounced off the edges over 1,000,000 times without dizziness.' },
-  { id: 's_spike', name: 'Spinny Spike', emoji: '⭐', rarity: 'Rare', fact: 'Spike is a retired shooting star who decided floating was cozier.' },
-  { id: 's_cloud', name: 'Sleepy Cloud', emoji: '☁️', rarity: 'Rare', fact: 'When you boop Sleepy Cloud, it drops peppermint rain.' },
-  { id: 's_ghost', name: 'Sneaky Ghosty', emoji: '👻', rarity: 'Rare', fact: "Ghosty isn't scary at all—it hides because it gets shy!" },
-  { id: 's_king', name: 'King Blobby', emoji: '👑', rarity: 'Legendary', fact: 'His paper crown was folded by the sun itself!' },
-  { id: 's_bunny', name: 'Big Bunny Boss', emoji: '🐰', rarity: 'Legendary', fact: 'Can jump so high it boops the clouds with its ears.' },
-]
+export const STICKERS: StickerDef[] = shopData.stickers as StickerDef[]
 
 /* ════════ 🏆 ACHIEVEMENTS TROPHY CASE ════════ */
 export interface AchievementDef {
@@ -351,16 +336,7 @@ export interface AchievementDef {
   desc: string
 }
 
-export const ACHIEVEMENTS: AchievementDef[] = [
-  { id: 'first_boss', name: 'Boss Booper', emoji: '👑', desc: 'Defeat your first World Boss!' },
-  { id: 'no_damage_boss', name: 'Untouchable Hero', emoji: '🛡️', desc: 'Defeat a boss without losing a single heart.' },
-  { id: 'frenzy_10', name: 'Frenzy Master', emoji: '🔥', desc: 'Reach a 10+ pop streak or Frenzy overdrive!' },
-  { id: 'daily_3', name: 'Daily Devotee', emoji: '📅', desc: 'Complete Daily Pop 3 days in a row.' },
-  { id: 'boss_rush_clear', name: 'Gauntlet Champion', emoji: '👹', desc: 'Clear all 12 bosses in Boss Rush mode!' },
-  { id: 'candy_popper', name: 'Sweet Tooth', emoji: '🍩', desc: 'Pop enemies using the Donut Confetti VFX.' },
-  { id: 'bank_shot_ace', name: 'Bank-Shot Ace', emoji: '🎱', desc: 'Land an angled ricochet bank-shot pop!' },
-  { id: 'zen_master', name: 'Cozy Zen Popper', emoji: '🧘', desc: 'Pop 50+ bubbles in Zen Pop mode.' },
-]
+export const ACHIEVEMENTS: AchievementDef[] = achievementsData as AchievementDef[]
 
 /* ════════ 🐾 SECRET HERO PALS ════════ */
 export interface SecretPalDef {
@@ -372,10 +348,7 @@ export interface SecretPalDef {
   desc: string
 }
 
-export const SECRET_PALS: SecretPalDef[] = [
-  { id: 'panda', name: 'Panda Bamboo', emoji: '🐼', cost: 75, reqLevel: 70, desc: 'Loves green tea & shoots clover star bubbles!' },
-  { id: 'kitty', name: 'Kitty Sparkle', emoji: '🐱', cost: 85, reqLevel: 70, desc: 'Purrs when booping bosses & fires heart sparkles!' },
-]
+export const SECRET_PALS: SecretPalDef[] = shopData.secretPals as SecretPalDef[]
 
 /* ════════ ⭐ STAR BAZAAR DEFINITIONS ════════ */
 export interface BoosterDef {
@@ -397,19 +370,9 @@ export interface CosmeticDef {
   hatKind: 'party' | 'shades' | 'crown' | 'pirate' | 'flower'
 }
 
-export const BOOSTERS: BoosterDef[] = [
-  { id: 'shield', name: 'Bubble Shield', emoji: '🫧', cost: 5, reqLevel: 10, desc: 'Start the level with a bubble shield already ready!' },
-  { id: 'heart', name: 'Extra Heart', emoji: '💗', cost: 8, reqLevel: 10, desc: 'Start with +1 bonus heart above your maximum!' },
-  { id: 'magnet', name: 'Star Charm', emoji: '🧲', cost: 10, reqLevel: 10, desc: 'Tumble stars drift straight to you for the first 30 seconds!' },
-]
+export const BOOSTERS: BoosterDef[] = shopData.boosters as BoosterDef[]
 
-export const COSMETICS: CosmeticDef[] = [
-  { id: 'hat_party', name: 'Party Cone Hat', emoji: '🥳', cost: 15, reqLevel: 20, desc: 'A festive party cone hat for all your pals!', hatKind: 'party' },
-  { id: 'hat_shades', name: 'Cool Shades', emoji: '😎', cost: 20, reqLevel: 20, desc: 'Ultra-cool superstar sunglasses!', hatKind: 'shades' },
-  { id: 'hat_flower', name: 'Flower Crown', emoji: '🌸', cost: 25, reqLevel: 20, desc: 'A pretty garland of blooming meadow daisies.', hatKind: 'flower' },
-  { id: 'hat_pirate', name: 'Pirate Tricorne', emoji: '🏴‍☠️', cost: 35, reqLevel: 20, desc: 'Ahoy! A brave swashbuckler pirate hat.', hatKind: 'pirate' },
-  { id: 'hat_crown', name: 'Golden Tiara', emoji: '👑', cost: 50, reqLevel: 20, desc: 'A royal gleaming golden crown with ruby jewels.', hatKind: 'crown' },
-]
+export const COSMETICS: CosmeticDef[] = shopData.cosmetics as CosmeticDef[]
 
 /* ════════ ⚡ ENDLESS OVERDRIVE ROGUE-LITE PERKS ════════ */
 export interface PerkCard {

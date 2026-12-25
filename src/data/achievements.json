@@ -1,0 +1,10 @@
+[
+  { "id": "first_boss", "name": "Boss Booper", "emoji": "👑", "desc": "Defeat your first World Boss!" },
+  { "id": "no_damage_boss", "name": "Untouchable Hero", "emoji": "🛡️", "desc": "Defeat a boss without losing a single heart." },
+  { "id": "frenzy_10", "name": "Frenzy Master", "emoji": "🔥", "desc": "Reach a 10+ pop streak or Frenzy overdrive!" },
+  { "id": "daily_3", "name": "Daily Devotee", "emoji": "📅", "desc": "Complete Daily Pop 3 days in a row." },
+  { "id": "boss_rush_clear", "name": "Gauntlet Champion", "emoji": "👹", "desc": "Clear all 12 bosses in Boss Rush mode!" },
+  { "id": "candy_popper", "name": "Sweet Tooth", "emoji": "🍩", "desc": "Pop enemies using the Donut Confetti VFX." },
+  { "id": "bank_shot_ace", "name": "Bank-Shot Ace", "emoji": "🎱", "desc": "Land an angled ricochet bank-shot pop!" },
+  { "id": "zen_master", "name": "Cozy Zen Popper", "emoji": "🧘", "desc": "Pop 50+ bubbles in Zen Pop mode." }
+]

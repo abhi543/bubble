@@ -1,0 +1,37 @@
+{
+  "vfx": [
+    { "id": "classic", "name": "Classic Pop", "emoji": "🫧", "cost": 0, "reqLevel": 0, "desc": "Original happy bubbly projectiles.", "glowColor": "#38bdf8" },
+    { "id": "stardust", "name": "Golden Stardust", "emoji": "✨", "cost": 35, "reqLevel": 5, "desc": "Gleaming golden star trails trailing behind every shot!", "glowColor": "#ffd93d" },
+    { "id": "neon", "name": "Cyber Neon", "emoji": "⚡", "cost": 45, "reqLevel": 10, "desc": "Electrified cyan laser stream and cyber particles!", "glowColor": "#00f2fe" },
+    { "id": "rainbow", "name": "Prismatic Ribbon", "emoji": "🌈", "cost": 55, "reqLevel": 15, "desc": "Shimmering polychrome light trails that cycle in the sky!", "glowColor": "#ff007f" },
+    { "id": "music", "name": "Melody Notes", "emoji": "🎵", "cost": 30, "reqLevel": 25, "desc": "Bubbles chime musical tones as they fly!", "glowColor": "#ec4899" },
+    { "id": "galaxy", "name": "Galaxy Stars", "emoji": "🌌", "cost": 40, "reqLevel": 30, "desc": "Cosmic starlight particles and dark purple glow.", "glowColor": "#8b5cf6" },
+    { "id": "candy", "name": "Donut Confetti", "emoji": "🍩", "cost": 50, "reqLevel": 35, "desc": "Sprinkles burst from popped enemies!", "glowColor": "#f59e0b" }
+  ],
+  "stickers": [
+    { "id": "s_blobby", "name": "Blobby Green", "emoji": "🟢", "rarity": "Common", "fact": "Blobby is made of pure sweet lime jelly and loves tickles." },
+    { "id": "s_zoe", "name": "Zigzag Zoe", "emoji": "⚡", "rarity": "Common", "fact": "Zoe wiggles because she hears invisible dance beats in the clouds." },
+    { "id": "s_bob", "name": "Bouncy Bob", "emoji": "🟣", "rarity": "Common", "fact": "Bob has bounced off the edges over 1,000,000 times without dizziness." },
+    { "id": "s_spike", "name": "Spinny Spike", "emoji": "⭐", "rarity": "Rare", "fact": "Spike is a retired shooting star who decided floating was cozier." },
+    { "id": "s_cloud", "name": "Sleepy Cloud", "emoji": "☁️", "rarity": "Rare", "fact": "When you boop Sleepy Cloud, it drops peppermint rain." },
+    { "id": "s_ghost", "name": "Sneaky Ghosty", "emoji": "👻", "rarity": "Rare", "fact": "Ghosty isn't scary at all—it hides because it gets shy!" },
+    { "id": "s_king", "name": "King Blobby", "emoji": "👑", "rarity": "Legendary", "fact": "His paper crown was folded by the sun itself!" },
+    { "id": "s_bunny", "name": "Big Bunny Boss", "emoji": "🐰", "rarity": "Legendary", "fact": "Can jump so high it boops the clouds with its ears." }
+  ],
+  "secretPals": [
+    { "id": "panda", "name": "Panda Bamboo", "emoji": "🐼", "cost": 75, "reqLevel": 70, "desc": "Loves green tea & shoots clover star bubbles!" },
+    { "id": "kitty", "name": "Kitty Sparkle", "emoji": "🐱", "cost": 85, "reqLevel": 70, "desc": "Purrs when booping bosses & fires heart sparkles!" }
+  ],
+  "boosters": [
+    { "id": "shield", "name": "Bubble Shield", "emoji": "🫧", "cost": 5, "reqLevel": 10, "desc": "Start the level with a bubble shield already ready!" },
+    { "id": "heart", "name": "Extra Heart", "emoji": "💗", "cost": 8, "reqLevel": 10, "desc": "Start with +1 bonus heart above your maximum!" },
+    { "id": "magnet", "name": "Star Charm", "emoji": "🧲", "cost": 10, "reqLevel": 10, "desc": "Tumble stars drift straight to you for the first 30 seconds!" }
+  ],
+  "cosmetics": [
+    { "id": "hat_party", "name": "Party Cone Hat", "emoji": "🥳", "cost": 15, "reqLevel": 20, "desc": "A festive party cone hat for all your pals!", "hatKind": "party" },
+    { "id": "hat_shades", "name": "Cool Shades", "emoji": "😎", "cost": 20, "reqLevel": 20, "desc": "Ultra-cool superstar sunglasses!", "hatKind": "shades" },
+    { "id": "hat_flower", "name": "Flower Crown", "emoji": "🌸", "cost": 25, "reqLevel": 20, "desc": "A pretty garland of blooming meadow daisies.", "hatKind": "flower" },
+    { "id": "hat_pirate", "name": "Pirate Tricorne", "emoji": "🏴‍☠️", "cost": 35, "reqLevel": 20, "desc": "Ahoy! A brave swashbuckler pirate hat.", "hatKind": "pirate" },
+    { "id": "hat_crown", "name": "Golden Tiara", "emoji": "👑", "cost": 50, "reqLevel": 20, "desc": "A royal gleaming golden crown with ruby jewels.", "hatKind": "crown" }
+  ]
+}

@@ -68,7 +68,7 @@ const savedGameDataSchema = z.object({
     createdAt: z.number().finite().nonnegative(),
     lastSyncAt: z.number().finite().nonnegative(),
   }),
-  mode: z.enum(['kids', 'adults', 'endless']),
+  mode: z.enum(['kids', 'adults', 'endless', 'boss_rush', 'daily', 'zen']),
   kidsHighestLevel: z.number().int().min(0).max(120),
   adultsHighestLevel: z.number().int().min(0).max(120),
   kidsStarsTotal: z.number().int().min(0).max(10_000),
@@ -89,6 +89,10 @@ const savedGameDataSchema = z.object({
   endlessHighScore: z.number().int().min(0).max(100_000_000).optional(),
   bestEndlessScore: z.number().int().min(0).max(100_000_000).optional(),
   endlessMaxWave: z.number().int().min(0).max(100_000).optional(),
+  achievements: z.array(z.string().trim().min(1).max(64)).max(100).optional(),
+  bossRushBestMs: z.number().int().min(1000).max(86_400_000).optional(),
+  dailyBestDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  dailyStreak: z.number().int().min(0).max(10_000).optional(),
   writeToken: z.string().trim().min(16).max(128).optional(),
 })
 

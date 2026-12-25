@@ -157,4 +157,23 @@ describe('/api/sync route', () => {
     }
     assert.equal(lastStatus, 429)
   })
+
+  it('validates bossRushBestMs bounds, dailyBestDate format, and new modes', async () => {
+    const save = createDefaultSave()
+    save.mode = 'boss_rush'
+    save.bossRushBestMs = 500 // below 1000ms minimum
+    const badTime = await POST(makePostRequest(JSON.stringify(save), {}, '10.0.0.5'))
+    assert.equal(badTime.status, 400)
+
+    save.bossRushBestMs = 45000
+    save.dailyBestDate = 'not-a-date'
+    const badDate = await POST(makePostRequest(JSON.stringify(save), {}, '10.0.0.5'))
+    assert.equal(badDate.status, 400)
+
+    save.dailyBestDate = '2026-12-25'
+    save.dailyStreak = 4
+    save.achievements = ['first_boss', 'boss_rush_clear']
+    const ok = await POST(makePostRequest(JSON.stringify(save), { 'x-write-token': 'token-ok-123456789' }, '10.0.0.5'))
+    assert.equal(ok.status, 200)
+  })
 })
